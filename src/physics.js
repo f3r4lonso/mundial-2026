@@ -11,7 +11,7 @@ function limitSpeed(b, max) {
 
 // Los extremos recibidos corresponden al final del paso. Retrocedemos
 // ambos por igual para muestrear el movimiento relativo en cada subpaso.
-function contact(b, c, remaining) {
+function contact(b, c, remaining, startX, startY, dt) {
   const dx = c.bx - c.ax;
   const dy = c.by - c.ay;
   const x = b.x - c.ax + c.vx * remaining;
@@ -22,6 +22,18 @@ function contact(b, c, remaining) {
   const ry = y - t * dy;
   const radius = b.r + c.r;
   const d2 = rx * rx + ry * ry;
+  // Otra proyección puede llevar el centro al otro lado del segmento,
+  // incluso más allá del radio. Conservar la cara del inicio del subpaso.
+  if (t > 0 && t < 1) {
+    const sx = startX - c.ax + c.vx * (remaining + dt);
+    const sy = startY - c.ay + c.vy * (remaining + dt);
+    const side = Math.sign(dx * sy - dy * sx);
+    const signed = side * (dx * y - dy * x);
+    if (side && signed <= 0) {
+      const length = Math.sqrt(length2);
+      return { nx: -side * dy / length, ny: side * dx / length, depth: radius - signed / length };
+    }
+  }
   if (d2 >= radius * radius) return;
   const d = Math.sqrt(d2);
   return { nx: d ? rx / d : 0, ny: d ? ry / d : -1, depth: radius - d };
@@ -88,7 +100,8 @@ export function stepBall(b, colliders, params = defaults) {
   limitSpeed(b, p.maxSpeed);
   let fastest = 0;
   for (const c of colliders) fastest = Math.max(fastest, Math.hypot(c.vx, c.vy));
-  const relative = Math.min(p.maxSpeed, Math.hypot(b.vx, b.vy) + p.gravity * p.dt) + fastest;
+  // Un golpe en cualquier subpaso puede acelerar el balón hasta el tope.
+  const relative = p.maxSpeed + fastest;
   const steps = Math.max(1, Math.ceil(relative * p.dt / (b.r / 2)));
   const dt = p.dt / steps;
   const hits = new Map();
@@ -110,7 +123,7 @@ export function stepBall(b, colliders, params = defaults) {
     for (let pass = 0; pass < 6; pass++) {
       let first;
       for (const c of colliders) {
-        const hit = contact(b, c, remaining);
+        const hit = contact(b, c, remaining, startX, startY, dt);
         if (!hit || (pass && hit.depth < 0.001)) continue;
         if (pass === 5 && first && first.nx * hit.nx + first.ny * hit.ny < -0.75) {
           trapped = true;

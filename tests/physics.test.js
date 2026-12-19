@@ -93,15 +93,29 @@ test('el pinzamiento se libera hacia arriba sin energía descontrolada y es repe
   assert.deepEqual(replay(), replay());
 });
 
-test('el balón bajo una cabeza sale lateralmente sin atravesar el suelo', () => {
-  const head = obstacle('head', 0, 535, 48);
-  for (const obstacles of [[floor, head], [head, floor]]) {
-    const b = ball({ y: 598 });
-    for (let i = 0; i < 24; i++) {
-      stepBall(b, obstacles, defaults);
-      assert.ok(b.y <= 598.001);
-      assert.ok(Math.hypot(b.vx, b.vy) <= defaults.releaseSpeed);
-    }
-    assert.ok(Math.abs(b.x) > 31);
-  }
+test('una patada encadena un roce con un palo que viene en sentido contrario', () => {
+  const b = ball();
+  const boot = { ...obstacle('boot', -27, 0, 16), vx: 2400 };
+  // El palo pasa a 27,5 del centro (radios sumados: 28). Con saltos
+  // relativos de 20 se omite el roce entre la patada y el fin del paso.
+  const post = { ...obstacle('post', 3.5, 27.5, 6), vx: -2400 };
+  const hits = stepBall(b, [boot, post], { gravity: 0, airDrag: 0 });
+  assert.deepEqual(hits.map(hit => hit.material), ['boot', 'post']);
+  assert.ok(b.vy < 0);
+  assert.ok(Math.hypot(b.vx, b.vy) <= defaults.maxSpeed);
 });
+
+for (const y of [535, 555]) {
+  const head = obstacle('head', 640, y, 48);
+  for (const obstacles of [[floor, head], [head, floor]]) {
+    test(`sale bajo la cabeza en y=${y} sin cruzar el suelo (${obstacles[0].material} primero)`, () => {
+      const b = ball({ x: 640, y: 598 });
+      for (let i = 0; i < 24; i++) {
+        stepBall(b, obstacles, defaults);
+        assert.ok(b.y <= 598.001, `paso ${i + 1}: y=${b.y}`);
+        assert.ok(Math.hypot(b.vx, b.vy) <= defaults.releaseSpeed);
+      }
+      assert.ok(Math.abs(b.x - 640) > Math.sqrt(70 ** 2 - (598 - y) ** 2));
+    });
+  }
+}
