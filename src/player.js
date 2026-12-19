@@ -25,6 +25,7 @@ function movePlayer(p, { move = 0, jump = false, kick = false } = {}) {
   const target = clamp(move, -1, 1) * 410;
   p.vx += clamp(target - p.vx, -42, 42);
   p.x = clamp(p.x + p.vx / hz, 48, 1232);
+  if (p.x === 48 || p.x === 1232) p.vx = 0;
   if (jump && !p.jumpHeld && p.grounded) p.vy = -920;
   p.jumpHeld = jump;
   p.vy += 2200 / hz;
@@ -51,19 +52,24 @@ function separate(a, b) {
   if (b.x - a.x < gap) {
     a.x = clamp((a.x + b.x - gap) / 2, 48, 1232 - gap);
     b.x = a.x + gap;
+    // Solo se comparte la velocidad de aproximación, nunca el desplazamiento
+    // necesario para resolver la penetración al aterrizar.
+    if (a.vx > b.vx) {
+      const shared = (a.vx + b.vx) / 2;
+      a.vx = b.vx = (a.x === 48 && shared < 0) || (b.x === 1232 && shared > 0) ? 0 : shared;
+    }
   }
 }
 
 export function stepPlayers(players, actions) {
-  const oldX = players.map(p => p.x);
   players.forEach((p, i) => movePlayer(p, actions[i]));
   const [a, b] = players;
   if (a.x <= b.x) separate(a, b);
   else separate(b, a);
   const colliders = [];
   for (const p of players) {
-    p.vx = (p.x - oldX[p.side]) * hz;
-    const previous = p.boot;
+    const previousOffset = p.boot.x - p.head.x;
+    const previousY = p.boot.y;
     pose(p);
     for (const material of ['head', 'body', 'boot']) {
       const boot = material === 'boot';
@@ -71,8 +77,8 @@ export function stepPlayers(players, actions) {
       const { x, y, r } = p[material];
       colliders.push({
         ax: x, bx: x, ay: y, by: y, r, material,
-        vx: boot ? (x - previous.x) * hz : p.vx,
-        vy: boot ? (y - previous.y) * hz : p.vy
+        vx: boot ? p.vx + (x - p.x - previousOffset) * hz : p.vx,
+        vy: boot ? (y - previousY) * hz : p.vy
       });
     }
   }

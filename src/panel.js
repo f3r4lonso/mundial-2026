@@ -27,6 +27,8 @@ export function mountTuning(params) {
   for (const [key, name, min, max, step] of sliders) {
     const label = document.createElement('label');
     const range = document.createElement('input');
+    range.id = `tuning-${key}`;
+    label.htmlFor = range.id;
     Object.assign(range, { type: 'range', min, max, step, value: params[key] });
     range.style.cssText = 'display:block;width:100%;margin:2px 0 7px;accent-color:#f7c23c';
     const value = document.createElement('output');

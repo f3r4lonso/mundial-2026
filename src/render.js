@@ -93,15 +93,53 @@ function player(ctx, p, art, world) {
   ctx.restore();
 }
 
+// Guardar el estadio a resolución de pantalla. En móviles con DPR alto
+// repintar solo las zonas que ocupaban los jugadores, el balón y sus sombras.
+const backgrounds = new WeakMap();
+
+function restorePitch(ctx, world, assets) {
+  const { width, height } = ctx.canvas;
+  const sx = width / 1280, sy = height / 720;
+  let cache = backgrounds.get(ctx);
+  if (!cache || cache.pitch.width !== width || cache.pitch.height !== height ||
+      cache.assets !== assets || cache.goals !== Boolean(world)) {
+    const pitch = document.createElement('canvas');
+    pitch.width = width;
+    pitch.height = height;
+    const bg = pitch.getContext('2d', { alpha: false });
+    bg.scale(sx, sy);
+    bg.drawImage(assets.stadium, 0, 0, 1280, 728);
+    bg.fillStyle = 'rgba(24,18,59,.27)';
+    bg.fillRect(0, 0, 1280, 598);
+    if (world) {
+      goal(bg, assets.goal, false);
+      goal(bg, assets.goal, true);
+    }
+    cache = { pitch, assets, goals: Boolean(world), dirty: [[0, 0, 1280, 720]] };
+    backgrounds.set(ctx, cache);
+  }
+  ctx.resetTransform();
+  for (const [x, y, w, h] of cache.dirty) {
+    const left = Math.floor(x * sx), top = Math.floor(y * sy);
+    const dx = Math.ceil(w * sx) + 1, dy = Math.ceil(h * sy) + 1;
+    ctx.drawImage(cache.pitch, left, top, dx, dy, left, top, dx, dy);
+  }
+  cache.dirty = [];
+  for (const p of world?.players ?? []) {
+    cache.dirty.push([p.x - 110, p.y - 205, 220, 220], [p.x - 50, ground - 12, 100, 24]);
+  }
+  if (world) {
+    const { x, y, r } = world.ball;
+    const pad = r + 4;
+    cache.dirty.push([x - pad, y - pad, pad * 2, pad * 2], [x - pad, ground - 8, pad * 2, 16]);
+  }
+  ctx.scale(sx, sy);
+}
+
 export function draw(ctx, world, assets, kits = ['messi', 'yamal']) {
   ctx.save();
-  ctx.setTransform(ctx.canvas.width / 1280, 0, 0, ctx.canvas.height / 720, 0, 0);
-  ctx.drawImage(assets.stadium, 0, 0, 1280, 728);
-  ctx.fillStyle = 'rgba(24,18,59,.27)';
-  ctx.fillRect(0, 0, 1280, 598);
+  restorePitch(ctx, world, assets);
   if (world) {
-    goal(ctx, assets.goal, false);
-    goal(ctx, assets.goal, true);
     const b = world.ball;
     for (const p of world.players) shadow(ctx, p.x, ground - p.y, 47);
     shadow(ctx, b.x, Math.max(0, ground - b.y - b.r), b.r);

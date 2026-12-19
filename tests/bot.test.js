@@ -21,6 +21,24 @@ test('solo devuelve controles, sin modificar el mundo ni su predicción del bal�
   }
 });
 
+for (const difficulty of ['easy', 'normal', 'hard']) {
+  test(`${difficulty}: gana al rival inmóvil sin repetir goleadas de saque`, t => {
+    for (const seed of [123, 42, 17]) {
+      const w = createWorld({ minutes: 1, difficulty });
+      const rng = random(seed);
+      const side = seed % 2;
+      while (w.phase === 'play' || w.phase === 'goal') {
+        const actions = [];
+        actions[side] = decide(w, side, difficulty, rng);
+        tick(w, actions);
+      }
+      t.diagnostic(`${seed}: ${w.score.join('-')}`);
+      assert.ok(w.score[side] > w.score[1 - side]);
+      assert.ok(w.score[side] <= 12);
+    }
+  });
+}
+
 test('20 partidos de un minuto alternando lados: difícil supera a fácil', t => {
   let hardWins = 0;
   let easyWins = 0;

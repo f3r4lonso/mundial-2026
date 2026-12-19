@@ -85,6 +85,17 @@ test('las cabezas se bloquean; la bota atraviesa al rival sin empujarlo', () => 
   assert.equal(a.kicking, false);
 });
 
+test('aterrizar sobre el rival separa los cuerpos sin producir impulso horizontal', () => {
+  const w = createWorld();
+  const [a, b] = w.players;
+  Object.assign(a, { x: b.x, y: 458, vy: 450, grounded: false });
+  for (let i = 0; i < 40; i++) {
+    tick(w);
+    for (const p of w.players) assert.equal(p.vx, 0);
+  }
+  assert.ok(a.grounded && b.x - a.x >= 96);
+});
+
 test('la bota golpea el balón y transmite velocidad', () => {
   const w = createWorld();
   Object.assign(w.ball, { x: w.players[0].x + 80, y: 598 });
