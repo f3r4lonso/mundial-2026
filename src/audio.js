@@ -94,7 +94,8 @@ export function createAudio() {
   }
 
   function play(events) {
-    if (!output) return;
+    // Con el reloj detenido, los efectos se acumularían hasta la reanudación.
+    if (!output || context.state !== 'running') return;
     for (const { type, speed = 0 } of events) {
       switch (type) {
         case 'bounce': {

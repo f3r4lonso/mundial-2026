@@ -126,8 +126,8 @@ test('sin almacenamiento o con audio bloqueado el juego sigue funcionando', t =>
   silent.dispose();
 });
 
-test('permite reintentar tras el rechazo de resume y tolera el rechazo de close', t => {
-  const { win, contexts } = browser(t);
+test('descarta efectos tras el rechazo de resume y reproduce solo los nuevos al reintentar', async t => {
+  const { win, contexts, sources } = browser(t);
   let attempts = 0;
   win.AudioContext = class extends win.AudioContext {
     state = 'suspended';
@@ -139,7 +139,16 @@ test('permite reintentar tras el rechazo de resume y tolera el rechazo de close'
   };
   const audio = createAudio();
   audio.unlock();
+  await Promise.resolve();
+  assert.equal(contexts[0].state, 'suspended');
+  audio.play([{ type: 'kick' }, { type: 'goal' }]);
+  assert.equal(sources.length, 0);
   audio.unlock();
   assert.equal(contexts[0].state, 'running');
+  audio.play([{ type: 'click' }]);
+  assert.equal(sources.length, 1);
+  contexts[0].state = 'interrupted';
+  audio.play([{ type: 'end' }]);
+  assert.equal(sources.length, 1);
   audio.dispose();
 });
