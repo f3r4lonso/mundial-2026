@@ -1,6 +1,6 @@
 # Mundial 2026: diseño
 
-Fecha: 2026-12-19. Estado: pendiente de aprobación del usuario.
+Fecha: 2026-12-19. Estado: aprobado por el usuario.
 
 ## Intención
 
