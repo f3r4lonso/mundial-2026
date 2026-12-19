@@ -2,7 +2,7 @@ import { createAudio } from './audio.js';
 import { decide } from './bot.js';
 import { createInput } from './input.js';
 import { mountTuning } from './panel.js';
-import { draw, loadArt } from './render.js';
+import { draw, loadArt, loadKit } from './render.js';
 import { createScreens } from './screens.js';
 import { defaults } from './tuning.js';
 import { createWorld, tick } from './world.js';
@@ -12,12 +12,17 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const params = { ...defaults };
 const audio = createAudio();
 const ui = createScreens({
-  onStart(settings) {
+  async onStart(settings) {
+    const nextKits = [settings.left, settings.right];
+    const pitch = await getArt();
+    await Promise.all(nextKits.map(async id => {
+      pitch[id] ??= await loadKit(id);
+    }));
     world = createWorld({ ...settings, params });
-    kits = [settings.left, settings.right];
+    kits = nextKits;
     solo = settings.players === 1;
     input.setMode(settings.players);
-    paused = false;
+    paused = vertical || document.hidden;
     sync();
   },
   onMenu() {
@@ -43,6 +48,15 @@ let world, kits, solo, assets, animation, previous;
 let elapsed = 0;
 let paused = false;
 let vertical = false;
+
+let loadingArt;
+function getArt() {
+  loadingArt ??= loadArt().then(art => (assets = art)).catch(error => {
+    loadingArt = undefined;
+    throw error;
+  });
+  return loadingArt;
+}
 
 function paint() {
   if (assets) draw(ctx, world, assets, kits);
@@ -126,6 +140,6 @@ window.addEventListener('pagehide', event => {
   }
 });
 resize();
-assets = await loadArt();
-if (world) sync();
-else paint();
+getArt().then(paint, () => {
+  // El estadio del menú también es un fondo CSS. Al pulsar Jugar se reintenta.
+});

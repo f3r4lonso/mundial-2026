@@ -80,7 +80,7 @@ button:active { translate: 0 .15em; }
   background: repeating-linear-gradient(var(--gold) 0 .52rem, transparent .52rem .9rem);
   clip-path: polygon(0 0,100% 0,100% 100%,45% 100%);
 }
-.crest::after, [data-left=yamal] img { transform: scaleX(-1); }
+.crest::after, .portrait[data-left=yamal] img { transform: scaleX(-1); }
 h1, h2, #goal {
   font-weight: normal;
   color: var(--gold);
@@ -108,7 +108,7 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
   box-shadow: 0 .7rem var(--ink);
   transform: rotate(-6deg);
 }
-[data-left=yamal] { --team: #fa533f; transform: rotate(6deg); }
+.portrait[data-left=yamal] { --team: #fa533f; transform: rotate(6deg); }
 .portrait img {
   display: block;
   width: 100%;
@@ -129,7 +129,46 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
   transform: skew(-9deg);
   box-shadow: 0 .32rem var(--ink);
 }
-#select { gap: 1.7rem; }
+#select {
+  width: min(94vw, max(510px, 81rem));
+  gap: clamp(4px, .7rem, 11px);
+  max-height: 100dvh;
+  overflow: auto;
+  justify-content: safe center;
+  padding: 8px;
+}
+#roster {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+}
+#roster button {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid #6f608e;
+  box-shadow: none;
+  font-size: clamp(8px, 1.1rem, 17px);
+}
+#roster button[aria-pressed=true] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+#roster img { display: block; width: 100%; height: min(13dvh, 10rem); object-fit: cover; object-position: center 28%; }
+#roster span { display: block; padding: .55em .1em; }
+#rival-picker { display: flex; align-items: center; gap: .75rem; font-size: max(11px, 1.15rem); }
+#rival-picker select {
+  font: bold max(16px, 1.4rem) system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: .35em;
+  min-height: 34px;
+}
+#select > button { font-size: max(14px, 1.55rem); }
+#loading { font: bold 13px system-ui, sans-serif; background: var(--ink); padding: .4em; }
 h2 { font-size: 3.3rem; margin-bottom: .7rem; }
 #select h2 { font-size: 2.8rem; }
 [role=group] { display: flex; gap: .6rem; }
@@ -146,22 +185,6 @@ h2 { font-size: 3.3rem; margin-bottom: .7rem; }
   border-radius: .4em;
   padding: .35em .8em;
 }
-[data-screen=select] .portrait[aria-pressed=false] { filter: saturate(.55); scale: .88; }
-[data-screen=select] .portrait[aria-pressed=true] {
-  box-shadow: 0 0 0 .52rem var(--gold), 0 0 0 .9rem var(--ink);
-}
-.portrait[aria-pressed=true] span::before {
-  content: "";
-  position: absolute;
-  top: 24%;
-  left: 8%;
-  width: .32em;
-  height: .62em;
-  border: solid var(--gold);
-  border-width: 0 .17em .17em 0;
-  transform: rotate(45deg);
-}
-[data-screen=menu] .portrait span::before { display: none; }
 #tools, #controls {
   position: absolute;
   display: flex;
@@ -192,7 +215,8 @@ button svg { width: 55%; fill: currentColor; pointer-events: none; }
 #board {
   display: grid;
   align-items: center;
-  grid-template-columns: 5.3em auto 5.3em;
+  grid-template-columns: 7em auto 7em;
+  column-gap: .35em;
   border-radius: .55em;
   background: var(--ink);
   border: .18em solid var(--ink);

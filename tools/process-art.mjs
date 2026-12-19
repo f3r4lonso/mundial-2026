@@ -1,8 +1,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+import { names } from '../src/roster.js';
 
 const root = new URL('../', import.meta.url);
-// Límites de cada celda en las dos hojas de 1024 × 1024, antes de ajustar al contorno.
+// Límites de las celdas de 1024 × 1024, antes de ajustar al contorno.
 const sheet = [
   ['normal', 224, [0, 0, 500, 395]],
   ['kick', 224, [500, 0, 524, 395]],
@@ -12,6 +13,19 @@ const sheet = [
   ['leg', 120, [400, 765, 170, 259]],
   ['boot', 144, [570, 765, 454, 259]],
 ];
+const bellingham = [
+  ['normal', 224, [0, 0, 512, 350]],
+  ['kick', 224, [512, 0, 512, 350]],
+  ['happy', 224, [0, 350, 512, 340]],
+  ['dizzy', 224, [512, 350, 512, 340]],
+  ['body', 144, [0, 690, 440, 334]],
+  ['leg', 120, [440, 690, 235, 334]],
+  ['boot', 144, [675, 690, 349, 334]]
+];
+const haaland = sheet.map(([name, limit, area]) =>
+  name === 'kick' || name === 'dizzy'
+    ? [name, limit, [470, area[1], 554, area[3]]]
+    : [name, limit, area]);
 
 async function convert({ src, pieces, opaque, square }) {
   const image = new Image();
@@ -86,8 +100,9 @@ try {
   await exportArt('ball', [['ball', 128]]);
   await exportArt('goal', [['goal', 512]]);
   await exportArt('stadium', [['stadium', 1280]], '', true);
-  for (const player of ['messi', 'yamal']) {
-    await exportArt(player, sheet, `${player}/`);
+  for (const player of Object.keys(names)) {
+    const pieces = player === 'bellingham' ? bellingham : player === 'haaland' ? haaland : sheet;
+    await exportArt(player, pieces, `${player}/`);
     await exportArt(`${player}-portrait`, [['portrait', 448]], `${player}/`, true);
     await exportArt(`${player}-celebration`, [['celebration', 640]], `${player}/`);
   }

@@ -23,6 +23,10 @@
       </section>
       <section id="select" hidden>
         <h2>Elige tu jugador</h2>
+        <div id="roster" role="group" aria-label="Futbolistas"></div>
+        <label id="rival-picker"><span id="rival-label">Rival (bot)</span>
+          <select id="rival" aria-labelledby="rival-label"></select>
+        </label>
         <div id="difficulty" role="group" aria-label="Dificultad">
           <button data-difficulty="easy">Fácil</button>
           <button data-difficulty="normal">Normal</button>
@@ -36,6 +40,7 @@
         <button id="start">Jugar</button>
         <button class="back cream">Menú</button>
         <p id="keys"></p>
+        <p id="loading" role="status" hidden></p>
       </section>
       <button class="portrait" data-left="yamal" inert>
         <img src="assets/yamal/portrait.webp" alt=""><span>Yamal</span>

@@ -1,27 +1,63 @@
+import { names } from './roster.js';
+
 export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
   const el = id => document.getElementById(id);
   const game = el('game');
   const touch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
-  const settings = { players: 1, left: 'messi', difficulty: 'normal', minutes: 2 };
-  const names = { messi: 'Messi', yamal: 'Yamal' };
+  const settings = { players: 1, left: 'messi', right: 'yamal', difficulty: 'normal', minutes: 2 };
+  const rival = el('rival');
+  const roster = el('roster');
+  const pick = el('select');
+  const heroPortraits = Array.from(game.querySelectorAll('.portrait'));
+  let starting = false;
   if (touch) game.querySelector('[data-players="2"]').remove();
+
+  for (const [id, name] of Object.entries(names)) {
+    const card = document.createElement('button');
+    card.dataset.left = id;
+    const image = document.createElement('img');
+    image.alt = '';
+    image.src = `assets/${id}/portrait.webp`;
+    const label = document.createElement('span');
+    label.textContent = name;
+    card.append(image, label);
+    roster.append(card);
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = name;
+    rival.append(option);
+  }
+
+  function lineups() {
+    if (settings.right === settings.left) {
+      settings.right = settings.left === 'messi' ? 'yamal' : 'messi';
+    }
+    for (const option of rival.options) option.disabled = option.value === settings.left;
+    rival.value = settings.right;
+    el('home').textContent = names[settings.left];
+    el('away').textContent = names[settings.right];
+  }
+
+  rival.addEventListener('change', () => {
+    settings.right = rival.value;
+    lineups();
+  });
 
   function selection() {
     const solo = settings.players === 1;
     el('difficulty').hidden = !solo;
-    el('select').querySelector('h2').textContent = solo ? 'Elige tu jugador' : 'J1: elige tu jugador';
+    pick.querySelector('h2').textContent = solo ? 'Elige tu jugador' : 'J1: elige tu jugador';
+    el('rival-label').textContent = solo ? 'Rival (bot)' : 'Jugador 2';
     el('keys').hidden = touch;
     el('keys').textContent = solo
       ? 'A / D mover · W saltar · S chutar'
       : 'J1: A D · W saltar · S chutar\nJ2: ← → · ↑ saltar · ↓ chutar';
     for (const key of ['left', 'minutes', 'difficulty']) {
-      for (const button of game.querySelectorAll(`[data-${key}]`)) {
+      for (const button of pick.querySelectorAll(`[data-${key}]`)) {
         button.setAttribute('aria-pressed', String(settings[key]) === button.dataset[key]);
       }
     }
-    settings.right = settings.left === 'messi' ? 'yamal' : 'messi';
-    el('home').textContent = names[settings.left];
-    el('away').textContent = names[settings.right];
+    lineups();
   }
 
   function show(screen) {
@@ -35,14 +71,14 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
     for (const id of ['menu', 'select', 'goal', 'paused', 'final']) {
       el(id).hidden = id !== screen;
     }
-    for (const button of game.querySelectorAll('.portrait')) button.inert = screen !== 'select';
+    for (const portrait of heroPortraits) portrait.hidden = screen !== 'menu';
     if (screen === 'select') selection();
     if (game.contains(document.activeElement)) document.activeElement.blur();
   }
 
-  game.addEventListener('click', event => {
+  game.addEventListener('click', async event => {
     const button = event.target.closest('button');
-    if (!button || button.dataset.control) return;
+    if (!button || button.dataset.control || starting) return;
     onClick?.();
     const { players, left, difficulty, minutes } = button.dataset;
     if (players) {
@@ -57,7 +93,23 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
       if (game.dataset.screen === 'select') show('menu');
       else onMenu();
     } else if (button.id === 'mute') onMute();
-    else if (button.id === 'start' || button.id === 'again') onStart({ ...settings });
+    else if (button.id === 'start' || button.id === 'again') {
+      starting = true;
+      rival.disabled = true;
+      const notice = el('loading');
+      notice.hidden = false;
+      notice.textContent = 'Cargando jugadores…';
+      try {
+        await onStart({ ...settings });
+        notice.hidden = true;
+      } catch {
+        show('select');
+        notice.textContent = 'No se pudieron cargar los jugadores. Vuelve a pulsar Jugar.';
+      } finally {
+        rival.disabled = false;
+        starting = false;
+      }
+    }
     else if (button.id === 'pause' || button.id === 'resume') onPause();
   });
 

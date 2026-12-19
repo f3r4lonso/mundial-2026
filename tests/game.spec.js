@@ -164,6 +164,22 @@ test('multitáctil: correr, saltar y chutar; girar pausa y suelta los mandos', a
   await expect(button(page, 'Reanudar')).toBeVisible();
 });
 
+test('la plantilla completa permite elegir dos futbolistas distintos', async ({ page, isMobile }) => {
+  await openMenu(page);
+  await button(page, isMobile ? '1 jugador' : '2 jugadores').click();
+  for (const name of ['Messi', 'Yamal', 'Mbappé', 'Vinícius', 'Cristiano', 'Haaland', 'Bellingham']) {
+    await expect(button(page, name)).toBeVisible();
+  }
+  await button(page, 'Bellingham').click();
+  const rival = page.getByLabel(isMobile ? 'Rival (bot)' : 'Jugador 2', { exact: true });
+  await expect(rival.locator('option[value="bellingham"]')).toBeDisabled();
+  await rival.selectOption('vinicius');
+  await button(page, 'Jugar').click();
+  await expect(page.locator('#home')).toHaveText('Bellingham');
+  await expect(page.locator('#away')).toHaveText('Vinícius');
+  await expect(page.locator('#clock')).toHaveText(/^1:5\d$/);
+});
+
 test('partido de un minuto contra el bot, gol, final y revancha', async ({ page, isMobile }) => {
   test.setTimeout(120000);
   await page.clock.install();

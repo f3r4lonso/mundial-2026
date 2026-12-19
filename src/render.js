@@ -1,21 +1,23 @@
 const ground = 620;
 const parts = ['normal', 'kick', 'happy', 'dizzy', 'leg', 'boot', 'body'];
 
+async function load(name) {
+  const img = new Image();
+  img.src = new URL(`../assets/${name}.webp`, import.meta.url);
+  await img.decode();
+  return img;
+}
+
+export async function loadKit(name) {
+  return Object.fromEntries(await Promise.all(parts.map(async part =>
+    [part, await load(`${name}/${part}`)])));
+}
+
 export async function loadArt() {
-  async function load(name) {
-    const img = new Image();
-    img.src = new URL(`../assets/${name}.webp`, import.meta.url);
-    await img.decode();
-    return img;
-  }
-  async function kit(name) {
-    return Object.fromEntries(await Promise.all(parts.map(async part =>
-      [part, await load(`${name}/${part}`)])));
-  }
-  const [stadium, goal, ball, messi, yamal] = await Promise.all([
-    load('stadium'), load('goal'), load('ball'), kit('messi'), kit('yamal')
+  const [stadium, goal, ball] = await Promise.all([
+    load('stadium'), load('goal'), load('ball')
   ]);
-  return { stadium, goal, ball, messi, yamal };
+  return { stadium, goal, ball };
 }
 
 function shadow(ctx, x, height, radius) {
