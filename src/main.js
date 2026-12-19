@@ -1,0 +1,129 @@
+import { createAudio } from './audio.js';
+import { decide } from './bot.js';
+import { createInput } from './input.js';
+import { mountTuning } from './panel.js';
+import { draw, loadArt } from './render.js';
+import { createScreens } from './screens.js';
+import { defaults } from './tuning.js';
+import { createWorld, tick } from './world.js';
+
+const canvas = document.querySelector('#field');
+const ctx = canvas.getContext('2d', { alpha: false });
+const params = { ...defaults };
+const audio = createAudio();
+const ui = createScreens({
+  onStart(settings) {
+    world = createWorld({ ...settings, params });
+    kits = [settings.left, settings.right];
+    solo = settings.players === 1;
+    input.setMode(settings.players);
+    paused = false;
+    sync();
+  },
+  onMenu() {
+    world = null;
+    paused = false;
+    sync();
+  },
+  onPause,
+  onMute() {
+    audio.setMuted(!audio.muted);
+    ui.setMuted(audio.muted);
+  },
+  onClick() {
+    audio.unlock();
+    audio.play([{ type: 'click' }]);
+  }
+});
+const input = createInput({ onPause });
+ui.setMuted(audio.muted);
+mountTuning(params);
+
+let world, kits, solo, assets, animation, previous;
+let elapsed = 0;
+let paused = false;
+let vertical = false;
+
+function paint() {
+  if (assets) draw(ctx, world, assets, kits);
+}
+
+function sync() {
+  cancelAnimationFrame(animation);
+  previous = undefined;
+  elapsed = 0;
+  const active = Boolean(world && world.phase !== 'final');
+  input.clear();
+  input.setActive(active);
+  audio.setCrowd(active && !paused);
+  if (world) ui.update(world);
+  if (!world) ui.show('menu');
+  else if (paused) ui.show('paused');
+  else ui.show(world.phase === 'golden' ? 'play' : world.phase);
+  paint();
+  if (assets && active && !paused) animation = requestAnimationFrame(frame);
+}
+
+function frame(now) {
+  elapsed += Math.min(0.1, (now - (previous ?? now)) / 1000);
+  previous = now;
+  while (elapsed >= params.dt) {
+    elapsed -= params.dt;
+    const phase = world.phase;
+    const actions = input.readActions();
+    if (solo && phase !== 'goal') actions[1] = decide(world, 1);
+    audio.play(tick(world, actions));
+    if (phase !== world.phase) {
+      sync();
+      return;
+    }
+  }
+  ui.update(world);
+  paint();
+  animation = requestAnimationFrame(frame);
+}
+
+function onPause() {
+  if (!world || world.phase === 'final' || vertical || document.hidden) return;
+  audio.unlock();
+  paused = !paused;
+  sync();
+}
+
+function suspend() {
+  input.clear();
+  if (!world || world.phase === 'final' || paused) return;
+  paused = true;
+  sync();
+}
+
+function resize() {
+  const portrait = ui.touch && innerHeight > innerWidth;
+  if (portrait !== vertical) {
+    vertical = portrait;
+    input.clear();
+    if (vertical) suspend();
+  }
+  ui.rotate(vertical);
+  const { width, height } = canvas.getBoundingClientRect();
+  canvas.width = Math.round(width * devicePixelRatio);
+  canvas.height = Math.round(height * devicePixelRatio);
+  paint();
+}
+
+window.addEventListener('resize', resize);
+window.addEventListener('blur', suspend);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) suspend();
+});
+window.addEventListener('pagehide', event => {
+  suspend();
+  if (!event.persisted) {
+    input.destroy();
+    audio.dispose();
+  }
+});
+resize();
+assets = await loadArt();
+if (world) sync();
+else paint();
