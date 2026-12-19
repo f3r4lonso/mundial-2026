@@ -5,5 +5,6 @@ export const names = {
   vinicius: 'Vinícius',
   cristiano: 'Cristiano',
   haaland: 'Haaland',
-  bellingham: 'Bellingham'
+  bellingham: 'Bellingham',
+  modric: 'Modrić'
 };

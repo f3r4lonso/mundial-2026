@@ -13,7 +13,7 @@ const sheet = [
   ['leg', 120, [400, 765, 170, 259]],
   ['boot', 144, [570, 765, 454, 259]],
 ];
-const bellingham = [
+const compactHeads = [
   ['normal', 224, [0, 0, 512, 350]],
   ['kick', 224, [512, 0, 512, 350]],
   ['happy', 224, [0, 350, 512, 340]],
@@ -26,6 +26,7 @@ const haaland = sheet.map(([name, limit, area]) =>
   name === 'kick' || name === 'dizzy'
     ? [name, limit, [470, area[1], 554, area[3]]]
     : [name, limit, area]);
+const playerSheets = { bellingham: compactHeads, modric: compactHeads, haaland };
 
 async function convert({ src, pieces, opaque, square }) {
   const image = new Image();
@@ -101,7 +102,7 @@ try {
   await exportArt('goal', [['goal', 512]]);
   await exportArt('stadium', [['stadium', 1280]], '', true);
   for (const player of Object.keys(names)) {
-    const pieces = player === 'bellingham' ? bellingham : player === 'haaland' ? haaland : sheet;
+    const pieces = playerSheets[player] ?? sheet;
     await exportArt(player, pieces, `${player}/`);
     await exportArt(`${player}-portrait`, [['portrait', 448]], `${player}/`, true);
     await exportArt(`${player}-celebration`, [['celebration', 640]], `${player}/`);

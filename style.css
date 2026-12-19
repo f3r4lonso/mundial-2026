@@ -139,7 +139,7 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
 }
 #roster {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   width: 100%;
 }
 #roster button {
@@ -158,6 +158,9 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
 }
 #roster img { display: block; width: 100%; height: min(13dvh, 10rem); object-fit: cover; object-position: center 28%; }
 #roster span { display: block; padding: .55em .1em; }
+@media (max-width: 520px) {
+  #roster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 #rival-picker { display: flex; align-items: center; gap: .75rem; font-size: max(11px, 1.15rem); }
 #rival-picker select {
   font: bold max(16px, 1.4rem) system-ui, sans-serif;

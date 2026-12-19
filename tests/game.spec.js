@@ -167,15 +167,15 @@ test('multitáctil: correr, saltar y chutar; girar pausa y suelta los mandos', a
 test('la plantilla completa permite elegir dos futbolistas distintos', async ({ page, isMobile }) => {
   await openMenu(page);
   await button(page, isMobile ? '1 jugador' : '2 jugadores').click();
-  for (const name of ['Messi', 'Yamal', 'Mbappé', 'Vinícius', 'Cristiano', 'Haaland', 'Bellingham']) {
+  for (const name of ['Messi', 'Yamal', 'Mbappé', 'Vinícius', 'Cristiano', 'Haaland', 'Bellingham', 'Modrić']) {
     await expect(button(page, name)).toBeVisible();
   }
-  await button(page, 'Bellingham').click();
+  await button(page, 'Modrić').click();
   const rival = page.getByLabel(isMobile ? 'Rival (bot)' : 'Jugador 2', { exact: true });
-  await expect(rival.locator('option[value="bellingham"]')).toBeDisabled();
+  await expect(rival.locator('option[value="modric"]')).toBeDisabled();
   await rival.selectOption('vinicius');
   await button(page, 'Jugar').click();
-  await expect(page.locator('#home')).toHaveText('Bellingham');
+  await expect(page.locator('#home')).toHaveText('Modrić');
   await expect(page.locator('#away')).toHaveText('Vinícius');
   await expect(page.locator('#clock')).toHaveText(/^1:5\d$/);
 });

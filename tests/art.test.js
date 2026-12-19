@@ -48,5 +48,5 @@ test('Chromium decodifica el arte, con transparencias y red abierta', async t =>
       assert.ok(mesh > 0);
     }
   }
-  assert.ok(bytes < 2_500_000, `${bytes} bytes de arte para los siete jugadores`);
+  assert.ok(bytes < 2_500_000, `${bytes} bytes de arte para la plantilla`);
 });
