@@ -13,7 +13,10 @@ export function createInput({ win = window, doc = document, onPause } = {}) {
   function clear() {
     keys.clear();
     fingers.clear();
-    for (const button of controls) delete button.dataset.down;
+    for (const button of controls) {
+      delete button.dataset.down;
+      delete button.dataset.direction;
+    }
   }
 
   win.addEventListener('keydown', event => {
@@ -35,18 +38,31 @@ export function createInput({ win = window, doc = document, onPause } = {}) {
   doc.addEventListener('visibilitychange', clear, options);
 
   for (const button of controls) {
+    const stick = button.dataset.control === 'stick';
+    function moveStick(event) {
+      const { left, width } = button.getBoundingClientRect();
+      const offset = (event.clientX - left) / width - 0.5;
+      button.dataset.direction = Math.abs(offset) < 0.12 ? '' : offset < 0 ? 'left' : 'right';
+    }
+
     button.addEventListener('pointerdown', event => {
       if (!active || event.button > 0) return;
       event.preventDefault();
+      if (stick && 'down' in button.dataset) return;
       button.setPointerCapture(event.pointerId);
       fingers.set(event.pointerId, button);
       button.dataset.down = '';
+      if (stick) moveStick(event);
     }, options);
     function release(event) {
       fingers.delete(event.pointerId);
       for (const held of fingers.values()) if (held === button) return;
       delete button.dataset.down;
+      delete button.dataset.direction;
     }
+    if (stick) button.addEventListener('pointermove', event => {
+      if (fingers.get(event.pointerId) === button) moveStick(event);
+    }, options);
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       button.addEventListener(type, release, options);
     }
@@ -58,7 +74,9 @@ export function createInput({ win = window, doc = document, onPause } = {}) {
     if (keys.has(wasd[index])) return true;
     if (players === 2) return false;
     if (keys.has(arrows[index]) || (name === 'kick' && keys.has('Space'))) return true;
-    for (const button of fingers.values()) if (button.dataset.control === name) return true;
+    for (const button of fingers.values()) {
+      if (button.dataset.control === name || button.dataset.direction === name) return true;
+    }
     return false;
   }
 

@@ -275,7 +275,9 @@ button svg { width: 55%; fill: currentColor; pointer-events: none; }
 #rotate h2 { font-size: 7vw; }
 #controls {
   left: max(10px, 1.6rem, env(safe-area-inset-left));
-  bottom: max(5px, env(safe-area-inset-bottom));
+  bottom: max(8px, 4dvh, env(safe-area-inset-bottom));
+  justify-content: space-between;
+  align-items: flex-end;
   pointer-events: none;
 }
 #controls button {
@@ -289,7 +291,26 @@ button svg { width: 55%; fill: currentColor; pointer-events: none; }
   -webkit-touch-callout: none;
 }
 #controls img { pointer-events: none; width: 70%; }
-[data-control=jump] { margin-left: auto; }
+.touch-actions { display: flex; align-items: center; gap: max(8px, 1rem); }
+#controls [data-control=stick] {
+  width: clamp(80px, 23dvh, 118px);
+  color: #80f6ac;
+  background: #103c2d99;
+  border-color: currentColor;
+  box-shadow: 0 0 0 2px #10252a99, inset 0 0 0 2px #10252a66;
+}
+[data-control=stick] span {
+  width: 40%;
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #30c979a6;
+  pointer-events: none;
+}
+[data-direction=left] span { translate: -48% 0; }
+[data-direction=right] span { translate: 48% 0; }
+#controls [data-control=jump] { border-color: var(--sky); }
+#controls [data-control=kick] { border-color: #ff8585; background: #701e3299; }
 #controls button[data-down] { background: #ffcd35bf; color: var(--ink); }
 @media (max-height: 500px) {
   #menu button, #select > button, .veil button { font-size: max(14px, 2rem); min-width: 24rem; }

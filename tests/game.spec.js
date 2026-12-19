@@ -136,12 +136,12 @@ test('multitáctil: correr, saltar y chutar; girar pausa y suelta los mandos', a
   await expect(twoPlayers).toHaveCount(0);
   await start(page, 1, 2);
   const points = [];
-  for (const control of ['left', 'right', 'jump', 'kick']) {
+  for (const control of ['stick', 'jump', 'kick']) {
     const target = page.locator(`[data-control="${control}"]`);
     await expect(target).toBeInViewport({ ratio: 1 });
     const { x, y, width, height } = await target.boundingBox();
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(64);
-    if (control !== 'left') points.push({ x: x + width / 2, y: y + height / 2, id: points.length });
+    points.push({ x: x + width * (control === 'stick' ? .75 : .5), y: y + height / 2, id: points.length });
   }
   const cdp = await page.context().newCDPSession(page);
   for (let i = 1; i <= points.length; i++) {
@@ -149,6 +149,14 @@ test('multitáctil: correr, saltar y chutar; girar pausa y suelta los mandos', a
   }
   expect(await page.evaluate(() => window.gameInput.readActions()[0])).toEqual({
     move: 1, jump: true, kick: true,
+  });
+  const [stick, ...buttons] = points;
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ ...stick, x: stick.x - 45 }, ...buttons]
+  });
+  expect(await page.evaluate(() => window.gameInput.readActions()[0])).toEqual({
+    move: -1, jump: true, kick: true,
   });
   const { width, height } = page.viewportSize();
   await page.setViewportSize({ width: height, height: width });

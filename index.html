@@ -82,10 +82,11 @@
       </button>
     </div>
     <div id="controls" hidden>
-      <button data-control="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M4 12L19 1v22z"/></svg></button>
-      <button data-control="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M20 12L5 1v22z"/></svg></button>
-      <button data-control="jump" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 1L1 13h7v10h8V13h7z"/></svg></button>
-      <button data-control="kick" aria-label="Chutar"><img src="assets/ball.webp" alt=""></button>
+      <button data-control="stick" aria-label="Mover a izquierda o derecha"><span></span></button>
+      <div class="touch-actions">
+        <button data-control="jump" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 1L1 13h7v10h8V13h7z"/></svg></button>
+        <button data-control="kick" aria-label="Chutar"><img src="assets/ball.webp" alt=""></button>
+      </div>
     </div>
   </main>
   <section id="rotate" class="veil" hidden>
