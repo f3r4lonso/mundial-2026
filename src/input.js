@@ -1,0 +1,90 @@
+const wasd = ['KeyA', 'KeyD', 'KeyW', 'KeyS'];
+const arrows = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+
+export function createInput({ win = window, doc = document, onPause } = {}) {
+  const keys = new Set();
+  const fingers = new Map();
+  const controls = doc.querySelectorAll('[data-control]');
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  let active = false;
+  let players = 1;
+
+  function clear() {
+    keys.clear();
+    fingers.clear();
+    for (const button of controls) delete button.dataset.down;
+  }
+
+  win.addEventListener('keydown', event => {
+    if (!active || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+    const { code, repeat, target } = event;
+    if (code === 'Escape' || code === 'KeyP') {
+      event.preventDefault();
+      if (!repeat) onPause?.();
+      return;
+    }
+    if (target.isContentEditable || target.matches?.('input, textarea, select')) return;
+    if (!wasd.includes(code) && !arrows.includes(code) && !(players === 1 && code === 'Space')) return;
+    event.preventDefault();
+    if (!repeat) keys.add(code);
+  }, options);
+  win.addEventListener('keyup', event => keys.delete(event.code), options);
+  win.addEventListener('blur', clear, options);
+  win.addEventListener('orientationchange', clear, options);
+  doc.addEventListener('visibilitychange', clear, options);
+
+  for (const button of controls) {
+    button.addEventListener('pointerdown', event => {
+      if (!active || event.button > 0) return;
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      fingers.set(event.pointerId, button);
+      button.dataset.down = '';
+    }, options);
+    function release(event) {
+      fingers.delete(event.pointerId);
+      for (const held of fingers.values()) if (held === button) return;
+      delete button.dataset.down;
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(type, release, options);
+    }
+    button.addEventListener('contextmenu', event => event.preventDefault(), options);
+  }
+
+  function pressed(index, name, second) {
+    if (second) return players === 2 && keys.has(arrows[index]);
+    if (keys.has(wasd[index])) return true;
+    if (players === 2) return false;
+    if (keys.has(arrows[index]) || (name === 'kick' && keys.has('Space'))) return true;
+    for (const button of fingers.values()) if (button.dataset.control === name) return true;
+    return false;
+  }
+
+  function action(second) {
+    return {
+      move: Number(pressed(1, 'right', second)) - Number(pressed(0, 'left', second)),
+      jump: pressed(2, 'jump', second),
+      kick: pressed(3, 'kick', second)
+    };
+  }
+
+  return {
+    readActions: () => [action(false), action(true)],
+    held: () => [...keys, ...Array.from(fingers.values(), button => button.dataset.control)],
+    clear,
+    setActive(value) {
+      active = value;
+      if (!active) clear();
+    },
+    setMode(value) {
+      players = value;
+      clear();
+    },
+    destroy() {
+      controller.abort();
+      clear();
+    }
+  };
+}

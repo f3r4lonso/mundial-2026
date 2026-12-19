@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Mundial 2026</title>
+  <link rel="icon" href="assets/ball.webp">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main id="game" data-screen="menu">
+    <canvas id="field" width="1280" height="720" aria-label="Campo de fútbol"></canvas>
+    <div id="lobby">
+      <button class="portrait" data-left="messi" inert>
+        <img src="assets/messi/portrait.webp" alt=""><span>Messi</span>
+      </button>
+      <section id="menu">
+        <div class="crest"><img src="assets/ball.webp" alt=""></div>
+        <h1>Mundial <strong>2026</strong></h1>
+        <button data-players="1">1 jugador</button>
+        <button data-players="2" class="cream">2 jugadores</button>
+      </section>
+      <section id="select" hidden>
+        <h2>Elige tu jugador</h2>
+        <div id="difficulty" role="group" aria-label="Dificultad">
+          <button data-difficulty="easy">Fácil</button>
+          <button data-difficulty="normal">Normal</button>
+          <button data-difficulty="hard">Difícil</button>
+        </div>
+        <div role="group" aria-label="Duración">
+          <button data-minutes="1">1 min</button>
+          <button data-minutes="2">2 min</button>
+          <button data-minutes="3">3 min</button>
+        </div>
+        <button id="start">Jugar</button>
+        <button class="back cream">Menú</button>
+        <p id="keys"></p>
+      </section>
+      <button class="portrait" data-left="yamal" inert>
+        <img src="assets/yamal/portrait.webp" alt=""><span>Yamal</span>
+      </button>
+    </div>
+    <div id="hud" hidden>
+      <div id="board"><span id="home"></span><span id="score"></span><span id="away"></span></div>
+      <div id="clock"></div>
+    </div>
+    <div id="goal" role="status" hidden>¡Gol!</div>
+    <section class="veil" id="paused" hidden>
+      <h2>Pausa</h2>
+      <button id="resume">Reanudar</button>
+      <button class="back cream">Menú</button>
+    </section>
+    <section class="veil" id="final" hidden>
+      <img alt="" id="winner">
+      <h2 id="result"></h2>
+      <button id="again">Revancha</button>
+      <button class="back cream">Menú</button>
+    </section>
+    <div id="tools">
+      <button id="pause" aria-label="Pausa" hidden>
+        <svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg>
+      </button>
+      <button id="mute" aria-label="Silenciar">
+        <svg viewBox="0 0 24 24">
+          <path d="M1 8h5l7-6v20l-7-6H1z"/>
+          <g stroke="currentColor" stroke-width="2.4" fill="none">
+            <path id="waves" d="M16 7q5 5 0 10M19 4q8 8 0 16"/>
+            <path id="cross" d="M16 8l7 8m0-8-7 8"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+    <div id="controls" hidden>
+      <button data-control="left" aria-label="Izquierda"><svg viewBox="0 0 24 24"><path d="M4 12L19 1v22z"/></svg></button>
+      <button data-control="right" aria-label="Derecha"><svg viewBox="0 0 24 24"><path d="M20 12L5 1v22z"/></svg></button>
+      <button data-control="jump" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 1L1 13h7v10h8V13h7z"/></svg></button>
+      <button data-control="kick" aria-label="Chutar"><img src="assets/ball.webp" alt=""></button>
+    </div>
+  </main>
+  <section id="rotate" class="veil" hidden>
+    <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="5">
+      <rect x="11" y="24" width="58" height="34" rx="6" transform="rotate(-35 40 41)"/>
+      <path d="M5 29Q7 6 34 6M25 1l9 5-7 9M75 51Q73 74 46 74m9 5-9-5 7-9"/>
+    </svg>
+    <h2>Gira el móvil</h2>
+  </section>
+</body>
+</html>
