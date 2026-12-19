@@ -143,6 +143,7 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
   width: 100%;
 }
 #roster button {
+  position: relative;
   min-width: 0;
   padding: 0;
   overflow: hidden;
@@ -156,7 +157,16 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
   color: var(--gold);
   border-color: var(--gold);
 }
-#roster img { display: block; width: 100%; height: min(13dvh, 10rem); object-fit: cover; object-position: center 28%; }
+#roster .card-portrait { display: block; width: 100%; height: min(13dvh, 10rem); object-fit: cover; object-position: center 28%; }
+.flag {
+  display: block;
+  width: clamp(16px, 2rem, 27px);
+  aspect-ratio: 3 / 2;
+  object-fit: fill;
+  border: 1px solid var(--cream);
+  border-radius: 2px;
+}
+#roster .flag { position: absolute; top: 3px; left: 3px; }
 #roster span { display: block; padding: .55em .1em; }
 @media (max-width: 520px) {
   #roster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -218,12 +228,19 @@ button svg { width: 55%; fill: currentColor; pointer-events: none; }
 #board {
   display: grid;
   align-items: center;
-  grid-template-columns: 7em auto 7em;
+  grid-template-columns: 9em auto 9em;
   column-gap: .35em;
   border-radius: .55em;
   background: var(--ink);
   border: .18em solid var(--ink);
   box-shadow: 0 .14em var(--ink);
+}
+.team {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  font-size: .9em;
 }
 #score {
   background: var(--gold);

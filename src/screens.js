@@ -1,4 +1,9 @@
-import { names } from './roster.js';
+import { roster } from './roster.js';
+
+function setFlag(image, player, alt = player.country) {
+  image.src = `assets/flags/${player.flag}.png`;
+  image.alt = alt;
+}
 
 export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
   const el = id => document.getElementById(id);
@@ -6,25 +11,30 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
   const touch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
   const settings = { players: 1, left: 'messi', right: 'yamal', difficulty: 'normal', minutes: 2 };
   const rival = el('rival');
-  const roster = el('roster');
+  const cards = el('roster');
   const pick = el('select');
   const heroPortraits = Array.from(game.querySelectorAll('.portrait'));
   let starting = false;
   if (touch) game.querySelector('[data-players="2"]').remove();
 
-  for (const [id, name] of Object.entries(names)) {
+  for (const [id, player] of Object.entries(roster)) {
     const card = document.createElement('button');
     card.dataset.left = id;
     const image = document.createElement('img');
+    image.className = 'card-portrait';
     image.alt = '';
     image.src = `assets/${id}/portrait.webp`;
     const label = document.createElement('span');
-    label.textContent = name;
-    card.append(image, label);
-    roster.append(card);
+    label.textContent = player.name;
+    const flag = document.createElement('img');
+    flag.className = 'flag';
+    setFlag(flag, player, '');
+    card.setAttribute('aria-description', player.country);
+    card.append(image, label, flag);
+    cards.append(card);
     const option = document.createElement('option');
     option.value = id;
-    option.textContent = name;
+    option.textContent = player.name;
     rival.append(option);
   }
 
@@ -34,8 +44,13 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
     }
     for (const option of rival.options) option.disabled = option.value === settings.left;
     rival.value = settings.right;
-    el('home').textContent = names[settings.left];
-    el('away').textContent = names[settings.right];
+    const left = roster[settings.left], right = roster[settings.right];
+    el('home').textContent = left.name;
+    el('away').textContent = right.name;
+    setFlag(el('home-flag'), left);
+    setFlag(el('away-flag'), right);
+    setFlag(el('rival-flag'), right, '');
+    rival.setAttribute('aria-description', right.country);
   }
 
   rival.addEventListener('change', () => {
@@ -125,7 +140,7 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
       if (el('winner').dataset.name !== winner) {
         el('winner').dataset.name = winner;
         el('winner').src = `assets/${winner}/celebration.webp`;
-        el('result').textContent = `¡Gana ${names[winner]}!`;
+        el('result').textContent = `¡Gana ${roster[winner].name}!`;
       }
     }
   }

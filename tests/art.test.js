@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { chromium } from '@playwright/test';
-import { names } from '../src/roster.js';
+import { roster } from '../src/roster.js';
 
 const pieces = ['normal', 'kick', 'happy', 'dizzy', 'body', 'leg', 'boot', 'portrait', 'celebration'];
 const images = ['ball', 'goal', 'stadium',
-  ...Object.keys(names).flatMap(player => pieces.map(piece => `${player}/${piece}`))];
+  ...Object.keys(roster).flatMap(player => pieces.map(piece => `${player}/${piece}`))];
 
 test('Chromium decodifica el arte, con transparencias y red abierta', async t => {
   const browser = await chromium.launch();

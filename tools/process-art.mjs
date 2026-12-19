@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
-import { names } from '../src/roster.js';
+import { roster } from '../src/roster.js';
 
 const root = new URL('../', import.meta.url);
 // Límites de las celdas de 1024 × 1024, antes de ajustar al contorno.
@@ -101,7 +101,7 @@ try {
   await exportArt('ball', [['ball', 128]]);
   await exportArt('goal', [['goal', 512]]);
   await exportArt('stadium', [['stadium', 1280]], '', true);
-  for (const player of Object.keys(names)) {
+  for (const player of Object.keys(roster)) {
     const pieces = playerSheets[player] ?? sheet;
     await exportArt(player, pieces, `${player}/`);
     await exportArt(`${player}-portrait`, [['portrait', 448]], `${player}/`, true);

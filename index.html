@@ -26,6 +26,7 @@
         <div id="roster" role="group" aria-label="Futbolistas"></div>
         <label id="rival-picker"><span id="rival-label">Rival (bot)</span>
           <select id="rival" aria-labelledby="rival-label"></select>
+          <img id="rival-flag" class="flag" alt="">
         </label>
         <div id="difficulty" role="group" aria-label="Dificultad">
           <button data-difficulty="easy">Fácil</button>
@@ -47,7 +48,11 @@
       </button>
     </div>
     <div id="hud" hidden>
-      <div id="board"><span id="home"></span><span id="score"></span><span id="away"></span></div>
+      <div id="board">
+        <div class="team"><img id="home-flag" class="flag" alt=""><span id="home"></span></div>
+        <span id="score"></span>
+        <div class="team"><span id="away"></span><img id="away-flag" class="flag" alt=""></div>
+      </div>
       <div id="clock"></div>
     </div>
     <div id="goal" role="status" hidden>¡Gol!</div>

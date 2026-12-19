@@ -169,6 +169,7 @@ test('la plantilla completa permite elegir dos futbolistas distintos', async ({ 
   await button(page, isMobile ? '1 jugador' : '2 jugadores').click();
   for (const name of ['Messi', 'Yamal', 'Mbappé', 'Vinícius', 'Cristiano', 'Haaland', 'Bellingham', 'Modrić']) {
     await expect(button(page, name)).toBeVisible();
+    await expect(button(page, name).locator('img.flag')).toBeVisible();
   }
   await button(page, 'Modrić').click();
   const rival = page.getByLabel(isMobile ? 'Rival (bot)' : 'Jugador 2', { exact: true });
@@ -177,6 +178,8 @@ test('la plantilla completa permite elegir dos futbolistas distintos', async ({ 
   await button(page, 'Jugar').click();
   await expect(page.locator('#home')).toHaveText('Modrić');
   await expect(page.locator('#away')).toHaveText('Vinícius');
+  await expect(page.getByRole('img', { name: 'Croacia', exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Brasil', exact: true })).toBeVisible();
   await expect(page.locator('#clock')).toHaveText(/^1:5\d$/);
 });
 
