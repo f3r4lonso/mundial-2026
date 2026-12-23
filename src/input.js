@@ -40,8 +40,11 @@ export function createInput({ win = window, doc = document, onPause } = {}) {
   for (const button of controls) {
     const stick = button.dataset.control === 'stick';
     function moveStick(event) {
-      const { left, width } = button.getBoundingClientRect();
-      const offset = (event.clientX - left) / width - 0.5;
+      const { left, top, width, height } = button.getBoundingClientRect();
+      // Con el juego girado, su derecha es la parte de abajo de la pantalla.
+      const offset = doc.documentElement?.classList.contains('rotated')
+        ? (event.clientY - top) / height - 0.5
+        : (event.clientX - left) / width - 0.5;
       button.dataset.direction = Math.abs(offset) < 0.12 ? '' : offset < 0 ? 'left' : 'right';
     }
 

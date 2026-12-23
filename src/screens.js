@@ -150,10 +150,6 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
     setMuted(muted) {
       el('mute').setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
       el('mute').setAttribute('aria-pressed', muted);
-    },
-    rotate(vertical) {
-      game.inert = vertical;
-      el('rotate').hidden = !vertical;
     }
   };
 }

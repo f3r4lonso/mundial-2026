@@ -10,7 +10,7 @@ Elige a Messi o a Lamine Yamal. Gana quien marque más goles en 1, 2 o 3 minutos
 | Derecha | ← / → | ↑ | ↓ |
 | Contra el bot | A / D o ← / → | W o ↑ | S, ↓ o espacio |
 
-En móvil, gira la pantalla y juega contra el bot. Puedes moverte con un pulgar y saltar o chutar con el otro. En ordenador, pulsa P o Escape para pausar.
+En móvil se juega contra el bot y el juego se abre ya apaisado; el primer toque pide pantalla completa. Puedes moverte con un pulgar y saltar o chutar con el otro. En ordenador, pulsa P o Escape para pausar.
 
 ## Probar la física
 

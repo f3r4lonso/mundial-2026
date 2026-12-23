@@ -22,7 +22,7 @@ const ui = createScreens({
     kits = nextKits;
     solo = settings.players === 1;
     input.setMode(settings.players);
-    paused = vertical || document.hidden;
+    paused = document.hidden;
     sync();
   },
   onMenu() {
@@ -36,6 +36,7 @@ const ui = createScreens({
     ui.setMuted(audio.muted);
   },
   onClick() {
+    fullscreen();
     audio.unlock();
     audio.play([{ type: 'click' }]);
   }
@@ -47,7 +48,17 @@ mountTuning(params);
 let world, kits, solo, assets, animation, previous;
 let elapsed = 0;
 let paused = false;
-let vertical = false;
+let rotated = false;
+
+// En móvil, el primer toque quita la barra del navegador y fija el apaisado.
+// El iPhone no lo permite: allí el juego se queda girado por CSS.
+function fullscreen() {
+  const root = document.documentElement;
+  if (!ui.touch || window !== window.top || document.fullscreenElement) return;
+  root.requestFullscreen?.()
+    .then(() => screen.orientation.lock('landscape'))
+    .catch(() => {});
+}
 
 let loadingArt;
 function getArt() {
@@ -98,7 +109,7 @@ function frame(now) {
 }
 
 function onPause() {
-  if (!world || world.phase === 'final' || vertical || document.hidden) return;
+  if (!world || world.phase === 'final' || document.hidden) return;
   audio.unlock();
   paused = !paused;
   sync();
@@ -113,15 +124,15 @@ function suspend() {
 
 function resize() {
   const portrait = ui.touch && innerHeight > innerWidth;
-  if (portrait !== vertical) {
-    vertical = portrait;
+  if (portrait !== rotated) {
+    rotated = portrait;
     input.clear();
-    if (vertical) suspend();
+    document.documentElement.classList.toggle('rotated', rotated);
   }
-  ui.rotate(vertical);
-  const { width, height } = canvas.getBoundingClientRect();
-  const w = Math.round(width * devicePixelRatio);
-  const h = Math.round(height * devicePixelRatio);
+  // El tamaño de maquetación: getBoundingClientRect vendría girado.
+  const { width, height } = getComputedStyle(canvas);
+  const w = Math.round(parseFloat(width) * devicePixelRatio);
+  const h = Math.round(parseFloat(height) * devicePixelRatio);
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   paint();

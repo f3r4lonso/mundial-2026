@@ -158,18 +158,55 @@ test('multitáctil: correr, saltar y chutar; girar pausa y suelta los mandos', a
   expect(await page.evaluate(() => window.gameInput.readActions()[0])).toEqual({
     move: -1, jump: true, kick: true,
   });
-  const { width, height } = page.viewportSize();
-  await page.setViewportSize({ width: height, height: width });
-  await expect(page.getByText(/gira el móvil/i)).toBeVisible();
-  const heldAfterRotate = await page.evaluate(() => window.gameInput.held());
-  expect(heldAfterRotate).toEqual([]);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.setViewportSize({ width, height });
-  await expect(page.locator('#rotate')).toBeHidden();
-  await button(page, 'Reanudar').tap();
-  await expect(page.locator('#paused')).toBeHidden();
   await button(page, 'Pausa').tap();
   await expect(button(page, 'Reanudar')).toBeVisible();
+});
+
+test('en vertical se abre ya girado, sin pedir nada, y el mando sigue al campo', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Solo pantalla táctil');
+  await observeInput(page);
+  await page.setViewportSize({ width: 412, height: 915 });
+  await openMenu(page);
+  await expect(page.getByText(/gira el móvil/i)).toHaveCount(0);
+  // El menú cabe entero y se lee de lado.
+  for (const name of ['1 jugador']) await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  const menu = await button(page, '1 jugador').boundingBox();
+  expect(menu.height).toBeGreaterThan(menu.width);
+  await button(page, '1 jugador').tap();
+  await expect(button(page, 'Jugar')).toBeInViewport({ ratio: 1 });
+  await button(page, 'Jugar').tap();
+  await expect(page.locator('#clock')).toBeVisible();
+
+  const field = await page.locator('#field').boundingBox();
+  expect(field.height / field.width).toBeCloseTo(16 / 9, 2);
+  const pixels = await page.locator('#field').evaluate(c => c.width / c.height);
+  expect(pixels).toBeCloseTo(16 / 9, 2);
+  for (const control of ['stick', 'jump', 'kick']) {
+    await expect(page.locator(`[data-control="${control}"]`)).toBeInViewport({ ratio: 1 });
+  }
+
+  // Girado, la derecha del campo es la parte de abajo de la pantalla.
+  const { x, y, width, height } = await page.locator('[data-control="stick"]').boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, ratio) => cdp.send('Input.dispatchTouchEvent', {
+    type, touchPoints: [{ x: x + width / 2, y: y + height * ratio }]
+  });
+  const move = () => page.evaluate(() => window.gameInput.readActions()[0].move);
+  await touch('touchStart', 0.85);
+  expect(await move()).toBe(1);
+  await touch('touchMove', 0.15);
+  expect(await move()).toBe(-1);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+  // El primer toque ya había pedido pantalla completa.
+  expect(await page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+  await page.evaluate(() => document.exitFullscreen());
+
+  // Al girar el móvil de verdad sigue jugando, sin pausa.
+  await page.setViewportSize({ width: 915, height: 412 });
+  await expect(page.locator('html')).not.toHaveClass(/rotated/);
+  await expect(page.locator('#paused')).toBeHidden();
 });
 
 test('la plantilla completa permite elegir dos futbolistas distintos', async ({ page, isMobile }) => {
