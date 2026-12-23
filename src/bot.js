@@ -4,7 +4,9 @@ import { field } from './world.js';
 
 const levels = {
   easy: { delay: 21, error: 58, jump: 0.35 },
+  soft: { delay: 20, error: 46, jump: 0.5 },
   normal: { delay: 18, error: 36, jump: 0.65 },
+  tough: { delay: 11, error: 22, jump: 0.8 },
   hard: { delay: 10, error: 18, jump: 0.9 }
 };
 const memory = new WeakMap();

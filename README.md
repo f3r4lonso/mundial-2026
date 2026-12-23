@@ -4,6 +4,10 @@
 
 Elige a Messi o a Lamine Yamal. Gana quien marque más goles en 1, 2 o 3 minutos. Si hay empate, el siguiente gol decide el partido.
 
+## Campaña
+
+Elige una de las 32 selecciones de la fase eliminatoria y avanza desde dieciseisavos por el cuadro real. Son cinco partidos contra el bot, de 2 minutos con gol de oro, cada uno más difícil que el anterior. Si pierdes, te vas a casa. El progreso se guarda en el dispositivo después de cada partido.
+
 | Mando | Moverse | Saltar | Chutar |
 | --- | --- | --- | --- |
 | Izquierda | A / D | W | S |
@@ -34,6 +38,6 @@ npm test
 npm run test:e2e
 ```
 
-El juego se sirve como sitio estático. El navegador carga el arte procesado de `assets/`. Para regenerarlo desde `art-source/`, ejecuta `node tools/process-art.mjs`. Los efectos de sonido se sintetizan con Web Audio.
+El juego se sirve como sitio estático. El navegador carga el arte procesado de `assets/`. Para regenerarlo desde `art-source/`, ejecuta `node tools/process-art.mjs` (o añade `ui` o el id de un jugador para rehacer solo eso). Los efectos de sonido se sintetizan con Web Audio.
 
 Proyecto independiente de fútbol arcade. Las ilustraciones fueron aportadas para este proyecto. La fuente Bungee se distribuye con su licencia OFL.

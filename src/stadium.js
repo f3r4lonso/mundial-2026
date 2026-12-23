@@ -22,22 +22,75 @@ function random(seed) {
   return () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32);
 }
 
-function sky(ctx, rng) {
+// Un ambiente por ronda de la campaña; el partido suelto se juega de noche.
+const themes = {
+  day: { sky: ['#6ec3ee', '#c4ecfb'], lamps: '#6b7292', dim: 0.06, clouds: true },
+  sunset: { sky: ['#e97f78', '#ffc36b'], lamps: '#fff3b0', dim: 0.16, shade: '120, 50, 30', clouds: true, flags: true },
+  dusk: { sky: ['#241c55', '#8a3b7c'], lamps: '#fff3b0', dim: 0.24, stars: true, flares: true },
+  night: { sky: ['#15112f', '#2b2358'], lamps: '#fff3b0', dim: 0.27, stars: true },
+  final: { sky: ['#0b0a2a', '#1f2a68'], lamps: '#ffe27a', dim: 0.2, stars: true, gold: true }
+};
+
+function sky(ctx, rng, theme) {
   const fill = ctx.createLinearGradient(0, 0, 0, 260);
-  fill.addColorStop(0, '#15112f');
-  fill.addColorStop(1, '#2b2358');
+  fill.addColorStop(0, theme.sky[0]);
+  fill.addColorStop(1, theme.sky[1]);
   rect(ctx, 0, 0, width, grassTop, fill);
-  ctx.fillStyle = '#8fa0d0';
-  for (let i = 0; i < 70; i++) ctx.fillRect(rng() * width, rng() * 170, 3, 3);
+  if (theme.stars) {
+    ctx.fillStyle = theme.gold ? '#ffe9a0' : '#8fa0d0';
+    for (let i = 0; i < 70; i++) ctx.fillRect(rng() * width, rng() * 170, 3, 3);
+  }
+  if (theme.clouds) {
+    ctx.fillStyle = 'rgba(255, 255, 255, .7)';
+    for (let x = 120; x < width; x += 430) {
+      const y = 40 + rng() * 70;
+      for (const [dx, r] of [[0, 22], [30, 32], [64, 20]]) {
+        ctx.beginPath();
+        ctx.arc(x + dx, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
 }
 
-function floodlight(ctx, x) {
+// Banderines, bengalas, pancartas y confeti según la ronda.
+function party(ctx, rng, theme) {
+  if (theme.flags) {
+    for (let x = 40; x < width; x += 74) {
+      const y = 300 + rng() * 300;
+      rect(ctx, x, y, 3, 26, ink);
+      rect(ctx, x + 3, y, 22, 14, shirts[Math.floor(rng() * shirts.length)], 2);
+    }
+  }
+  if (theme.flares) {
+    for (let x = 200; x < width; x += 410) {
+      const y = 360 + rng() * 220;
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = `rgba(255, ${120 + i * 20}, ${110 + i * 20}, ${0.5 - i * 0.06})`;
+        ctx.beginPath();
+        ctx.arc(x + rng() * 16, y - i * 15, 9 + i * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  if (theme.gold) {
+    for (let x = 150; x < width; x += 360) {
+      rect(ctx, x, 226, 60, 92, '#f4cd46', 4);
+      rect(ctx, x + 22, 244, 16, 48, '#fff1a8');
+    }
+    for (let i = 0; i < 520; i++) {
+      rect(ctx, rng() * width, rng() * (grassTop - 70), 5, 11, ['#ffcd35', '#fff1d2', '#f4a62a'][i % 3]);
+    }
+  }
+}
+
+function floodlight(ctx, x, lamps) {
   rect(ctx, x - 26, 150, 10, 75, '#59617f', 3);
   rect(ctx, x + 16, 150, 10, 75, '#59617f', 3);
   rect(ctx, x - 68, 82, 136, 72, '#8d96b4', 4);
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 5; col++) {
-      rect(ctx, x - 59 + col * 24, 91 + row * 20, 18, 14, '#fff3b0');
+      rect(ctx, x - 59 + col * 24, 91 + row * 20, 18, 14, lamps);
     }
   }
 }
@@ -80,9 +133,9 @@ function tier(ctx, top, rows, rng) {
   }
 }
 
-function hoardings(ctx) {
+function hoardings(ctx, colors) {
   for (let i = 0; i * 192 < width; i++) {
-    rect(ctx, i * 192, grassTop - 62, 192, 62, boards[i % boards.length], 4);
+    rect(ctx, i * 192, grassTop - 62, 192, 62, colors[i % colors.length], 4);
   }
 }
 
@@ -109,10 +162,11 @@ function pitch(ctx) {
   ctx.stroke();
 }
 
-export function drawStadium(ctx) {
+export function drawStadium(ctx, name = 'night') {
   const rng = random(2026);
-  sky(ctx, rng);
-  for (let x = 240; x < width; x += 480) floodlight(ctx, x);
+  const theme = themes[name];
+  sky(ctx, rng, theme);
+  for (let x = 240; x < width; x += 480) floodlight(ctx, x, theme.lamps);
   roof(ctx);
   tier(ctx, 300, 5, rng);
   rect(ctx, 0, 458, width, 26, '#9aa3bd', 3);
@@ -120,7 +174,8 @@ export function drawStadium(ctx) {
   tier(ctx, 508, 5, rng);
   rect(ctx, 0, 666, width, grassTop - 62 - 666, '#9aa3bd', 3);
   // Apagar el público para que jugadores y pelota resalten.
-  rect(ctx, 0, 0, width, grassTop, 'rgba(24, 18, 59, .27)');
-  hoardings(ctx);
+  rect(ctx, 0, 0, width, grassTop, `rgba(${theme.shade ?? '24, 18, 59'}, ${theme.dim})`);
+  party(ctx, rng, theme);
+  hoardings(ctx, theme.gold ? ['#f4cd46', '#fff1d2'] : boards);
   pitch(ctx);
 }

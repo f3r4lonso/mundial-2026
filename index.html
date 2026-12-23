@@ -20,6 +20,10 @@
         <h1>Mundial <strong>2026</strong></h1>
         <button data-players="1">1 jugador</button>
         <button data-players="2" class="cream">2 jugadores</button>
+        <div class="campaign-buttons">
+          <button id="campaign">Campaña</button>
+          <button id="campaign-continue" class="cream" hidden>Continuar</button>
+        </div>
       </section>
       <section id="select" hidden>
         <h2>Elige tu jugador</h2>
@@ -65,7 +69,46 @@
       <img alt="" id="winner">
       <h2 id="result"></h2>
       <button id="again">Revancha</button>
+      <button id="next" hidden>Continuar</button>
       <button class="back cream">Menú</button>
+    </section>
+    <section class="page" id="teams" hidden>
+      <h2>Elige tu selección</h2>
+      <div id="team-grid" role="group" aria-label="Selecciones"></div>
+      <p id="first-rival" class="note" role="status"></p>
+      <div class="actions">
+        <button class="back cream">Menú</button>
+        <button id="campaign-start">Empezar</button>
+      </div>
+    </section>
+    <section class="page" id="versus" hidden>
+      <h2 id="versus-round"></h2>
+      <div id="versus-teams"></div>
+      <p id="versus-loading" class="note" role="status"></p>
+      <div class="actions">
+        <button class="back cream">Menú</button>
+        <button id="campaign-play">Jugar</button>
+      </div>
+    </section>
+    <section class="page" id="bracket" hidden>
+      <h2 id="bracket-title"></h2>
+      <ol id="road"></ol>
+      <div class="actions">
+        <button class="back cream">Menú</button>
+        <button id="campaign-next">Siguiente partido</button>
+      </div>
+    </section>
+    <section class="page" id="champion" hidden>
+      <h2></h2>
+      <div class="prize-slot"></div>
+      <p class="note"></p>
+      <button class="back">Menú</button>
+    </section>
+    <section class="page" id="eliminated" hidden>
+      <h2></h2>
+      <div class="prize-slot"></div>
+      <p class="note"></p>
+      <button class="back">Menú</button>
     </section>
     <div id="tools">
       <button id="pause" aria-label="Pausa" hidden>

@@ -1,5 +1,7 @@
 import { createAudio } from './audio.js';
 import { decide } from './bot.js';
+import { createCampaignScreens } from './campaign/screens.js';
+import { teams } from './campaign/teams.js';
 import { createInput } from './input.js';
 import { mountTuning } from './panel.js';
 import { draw, loadArt, loadKit } from './render.js';
@@ -11,23 +13,30 @@ const canvas = document.querySelector('#field');
 const ctx = canvas.getContext('2d', { alpha: false });
 const params = { ...defaults };
 const audio = createAudio();
+async function startMatch(settings, inCampaign = false) {
+  const { left, right } = settings;
+  const clash = teams[left].color === teams[right].color ? teams[right].color : undefined;
+  const nextKits = [left, clash ? `${right}:alt` : right];
+  const pitch = await getArt();
+  await Promise.all(nextKits.map(async (key, side) => {
+    pitch[key] ??= await loadKit([left, right][side], key.endsWith(':alt') ? clash : undefined);
+  }));
+  campaignMatch = inCampaign;
+  ui.setMatch(settings, inCampaign);
+  world = createWorld({ ...settings, params });
+  kits = nextKits;
+  solo = settings.players === 1;
+  input.setMode(settings.players);
+  paused = document.hidden;
+  sync();
+}
+
 const ui = createScreens({
-  async onStart(settings) {
-    const nextKits = [settings.left, settings.right];
-    const pitch = await getArt();
-    await Promise.all(nextKits.map(async id => {
-      pitch[id] ??= await loadKit(id);
-    }));
-    world = createWorld({ ...settings, params });
-    kits = nextKits;
-    solo = settings.players === 1;
-    input.setMode(settings.players);
-    paused = document.hidden;
-    sync();
-  },
+  onStart: settings => startMatch(settings),
   onMenu() {
     world = null;
     paused = false;
+    campaign.menu();
     sync();
   },
   onPause,
@@ -41,11 +50,16 @@ const ui = createScreens({
     audio.play([{ type: 'click' }]);
   }
 });
+const campaign = createCampaignScreens({
+  show: screen => ui.show(screen),
+  onMatch: settings => startMatch(settings, true)
+});
 const input = createInput({ onPause });
 ui.setMuted(audio.muted);
 mountTuning(params);
 
 let world, kits, solo, assets, animation, previous;
+let campaignMatch = false;
 let elapsed = 0;
 let paused = false;
 let rotated = false;
@@ -99,6 +113,7 @@ function frame(now) {
     if (solo && phase !== 'goal') actions[1] = decide(world, 1);
     audio.play(tick(world, actions));
     if (phase !== world.phase) {
+      if (world.phase === 'final' && campaignMatch) campaign.finish(world.score);
       sync();
       return;
     }

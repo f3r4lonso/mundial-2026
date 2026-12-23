@@ -1,0 +1,37 @@
+// Las 32 selecciones que pasaron de grupos, con su figura. `color` es el de la camiseta.
+const team = (name, country, flag, color) => ({ name, country, flag, color });
+
+export const teams = {
+  tau: team('Tau', 'Sudáfrica', 'za', 'yellow'),
+  davies: team('Davies', 'Canadá', 'ca', 'red'),
+  vinicius: team('Vinícius', 'Brasil', 'br', 'yellow'),
+  mitoma: team('Mitoma', 'Japón', 'jp', 'blue'),
+  musiala: team('Musiala', 'Alemania', 'de', 'white'),
+  enciso: team('Enciso', 'Paraguay', 'py', 'stripes'),
+  gakpo: team('Gakpo', 'Países Bajos', 'nl', 'orange'),
+  hakimi: team('Hakimi', 'Marruecos', 'ma', 'red'),
+  diallo: team('Diallo', 'Costa de Marfil', 'ci', 'orange'),
+  haaland: team('Haaland', 'Noruega', 'no', 'red'),
+  mbappe: team('Mbappé', 'Francia', 'fr', 'navy'),
+  isak: team('Isak', 'Suecia', 'se', 'yellow'),
+  jimenez: team('Jiménez', 'México', 'mx', 'green'),
+  caicedo: team('Caicedo', 'Ecuador', 'ec', 'yellow'),
+  bellingham: team('Bellingham', 'Inglaterra', 'gb-eng', 'white'),
+  cipenga: team('Cipenga', 'RD Congo', 'cd', 'red'),
+  lukaku: team('Lukaku', 'Bélgica', 'be', 'red'),
+  sarr: team('Sarr', 'Senegal', 'sn', 'white'),
+  pulisic: team('Pulisic', 'Estados Unidos', 'us', 'white'),
+  dzeko: team('Džeko', 'Bosnia', 'ba', 'blue'),
+  yamal: team('Yamal', 'España', 'es', 'red'),
+  sabitzer: team('Sabitzer', 'Austria', 'at', 'red'),
+  cristiano: team('Cristiano', 'Portugal', 'pt', 'red'),
+  modric: team('Modrić', 'Croacia', 'hr', 'stripes'),
+  xhaka: team('Xhaka', 'Suiza', 'ch', 'red'),
+  mahrez: team('Mahrez', 'Argelia', 'dz', 'white'),
+  irvine: team('Irvine', 'Australia', 'au', 'yellow'),
+  salah: team('Salah', 'Egipto', 'eg', 'red'),
+  messi: team('Messi', 'Argentina', 'ar', 'sky'),
+  vozinha: team('Vozinha', 'Cabo Verde', 'cv', 'orange'),
+  diaz: team('Díaz', 'Colombia', 'co', 'yellow'),
+  kudus: team('Kudus', 'Ghana', 'gh', 'white')
+};

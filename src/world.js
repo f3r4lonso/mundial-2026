@@ -31,8 +31,8 @@ function serve(w) {
   w.scorer = null;
 }
 
-export function createWorld({ minutes = 2, difficulty = 'normal', params = defaults } = {}) {
-  const w = { params, difficulty, score: [0, 0], remaining: minutes * 60, frame: 0 };
+export function createWorld({ minutes = 2, difficulty = 'normal', params = defaults, theme } = {}) {
+  const w = { params, difficulty, theme, score: [0, 0], remaining: minutes * 60, frame: 0 };
   serve(w);
   return w;
 }

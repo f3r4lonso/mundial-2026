@@ -11,9 +11,47 @@ async function load(name) {
   return img;
 }
 
-export async function loadKit(name) {
-  return Object.fromEntries(await Promise.all(parts.map(async part =>
+export async function loadKit(name, clash) {
+  const kit = Object.fromEntries(await Promise.all(parts.map(async part =>
     [part, await load(`${name}/${part}`)])));
+  if (clash) {
+    kit.body = recolor(kit.body, clash);
+    kit.leg = recolor(kit.leg, clash);
+  }
+  return kit;
+}
+
+// Tonos de cada color de camiseta; el blanco y las rayas se reconocen por su claridad.
+const hues = { red: [345, 14], orange: [15, 38], yellow: [39, 65], green: [120, 180], blue: [200, 250], navy: [200, 250] };
+
+// Cambiar la camiseta del rival cuando las dos selecciones visten igual.
+function recolor(image, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const p = pixels.data;
+  const [from, to] = hues[color] ?? [];
+  const alternative = color === 'navy' || color === 'blue' ? [236, 232, 220] : [52, 72, 150];
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), range = max - min;
+    let cloth;
+    if (from === undefined) cloth = max > 170 && range < 40;
+    else {
+      const hue = range === 0 ? -1 : (60 * (max === r ? (g - b) / range : max === g ? 2 + (b - r) / range
+        : 4 + (r - g) / range) + 360) % 360;
+      // La piel está menos saturada que la tela.
+      cloth = range / max > 0.72 && max > 90 && (from < to ? hue >= from && hue <= to : hue >= from || hue <= to);
+    }
+    if (!cloth) continue;
+    const light = 0.45 + 0.55 * (max / 255);
+    [p[i], p[i + 1], p[i + 2]] = alternative.map(v => Math.min(255, v * light * 1.1));
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return canvas;
 }
 
 export async function loadArt() {
@@ -122,9 +160,10 @@ function player(ctx, p, art, world) {
 // La cancha entera se pinta una vez; cada cuadro copia el tramo de la cámara.
 const backgrounds = new WeakMap();
 
-function pitch(ctx, scale, assets, goals) {
+function pitch(ctx, scale, assets, goals, theme) {
   const cached = backgrounds.get(ctx);
-  if (cached && cached.scale === scale && cached.assets === assets && cached.goals === goals) {
+  if (cached && cached.scale === scale && cached.assets === assets && cached.goals === goals &&
+      cached.theme === theme) {
     return cached.canvas;
   }
   const canvas = document.createElement('canvas');
@@ -132,12 +171,12 @@ function pitch(ctx, scale, assets, goals) {
   canvas.height = Math.ceil(height * scale);
   const bg = canvas.getContext('2d', { alpha: false });
   bg.scale(scale, scale);
-  drawStadium(bg);
+  drawStadium(bg, theme);
   if (goals) {
     goal(bg, assets.goal, false);
     goal(bg, assets.goal, true);
   }
-  backgrounds.set(ctx, { canvas, scale, assets, goals });
+  backgrounds.set(ctx, { canvas, scale, assets, goals, theme });
   return canvas;
 }
 
@@ -154,7 +193,7 @@ function cameraX(world) {
 
 export function draw(ctx, world, assets, kits = ['messi', 'yamal']) {
   const scale = ctx.canvas.width / view;
-  const background = pitch(ctx, scale, assets, Boolean(world));
+  const background = pitch(ctx, scale, assets, Boolean(world), world?.theme);
   // Desplazar en píxeles enteros para que el fondo no vibre.
   const left = Math.round(cameraX(world) * scale);
   ctx.save();

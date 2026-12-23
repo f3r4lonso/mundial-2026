@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1024" viewBox="0 0 320 512">
+  <!-- Trofeo del Mundial: dos figuras en espiral que sostienen el globo, sin asas. -->
+  <g stroke="#1b1740" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Base con dos aros de malaquita -->
+    <path d="M95 398h130l12 94q-77 20-154 0z" fill="#f7b928"/>
+    <path d="M92 421q68 14 136 0l3 23q-71 15-142 0z" fill="#17875a"/>
+    <path d="M87 458q73 16 146 0l3 22q-76 18-152 0z" fill="#17875a"/>
+    <!-- Cuerpo: se estrecha en el tallo y se abre para abrazar el globo -->
+    <path d="M95 398c28-25 37-52 34-91-4-43-58-70-62-132-2-30 9-55 27-73 2 62 28 91 66 91s64-29 66-91c18 18 29 43 27 73-4 62-58 89-62 132-3 39 6 66 34 91q-65 17-130 0z" fill="#ffcd35"/>
+    <!-- Globo -->
+    <circle cx="160" cy="100" r="80" fill="#ffd94f"/>
+  </g>
+  <!-- Continentes -->
+  <path fill="#d98a12" d="M112 52q22-22 48-24l8 14-13 9 16 9-7 20-22 3-9 19-17-6-9 12-14-13q2-24 19-43zM150 112l25-7 18 15-6 20-14 8-7 22-13-20 1-16-13-10zM196 48q23 13 33 39l-15 9-20-10-4-18z"/>
+  <!-- Volúmenes de las dos figuras -->
+  <g fill="#e59a12">
+    <path d="M97 133c4 44 56 68 68 111 10 36 1 74-24 108-8 16-19 31-35 42 42 10 45 7 45 7 27-35 40-82 29-133-11-48-63-65-83-135z"/>
+    <path d="M226 133q21 40 1 72c-15 25-36 43-40 77 19-35 62-54 65-103q2-26-26-46z"/>
+  </g>
+  <g fill="none" stroke="#1b1740" stroke-width="6" stroke-linecap="round">
+    <path d="M93 134c10 63 65 75 80 126 10 36 2 82-28 128"/>
+    <path d="M227 134c2 30-13 46-33 65"/>
+    <path d="M196 243c-18 39-6 101 14 143"/>
+    <!-- Cabezas de las figuras, bajo el globo -->
+    <path d="M105 178q17-15 33 1m44 1q17-16 33-2"/>
+  </g>
+  <g fill="none" stroke="#fff6c8" stroke-width="9" stroke-linecap="round">
+    <path d="M106 70q14-24 36-33M86 185q10 28 30 46M116 430l3 1M112 402q14-12 22-26"/>
+  </g>
+  <path fill="#fff" d="M248 44l6 17 17 6-17 6-6 17-6-17-17-6 17-6zM66 262l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+</svg>

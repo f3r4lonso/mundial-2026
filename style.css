@@ -75,7 +75,7 @@ button:active { translate: 0 .15em; }
   flex-direction: row;
   gap: 0;
   background: linear-gradient(#1b154440, #160e44a6 64%, #1c123040),
-    url("assets/stadium.webp") center / cover;
+    url("assets/ui/menu-bg.webp") center / cover;
 }
 #menu, #select { width: 40rem; }
 .crest { display: flex; align-items: center; gap: .9rem; }
@@ -350,3 +350,115 @@ button svg { width: 55%; fill: currentColor; pointer-events: none; }
   :root:not(.rotated) :is(#menu button, #select > button, .veil button) { font-size: 4rem; min-width: 45rem; }
   :root:not(.rotated) [role=group] button { font-size: 3rem; min-width: 21rem; }
 }
+
+/* Campaña */
+.campaign-buttons { display: flex; gap: 1rem; }
+:where(main) .campaign-buttons button { min-width: 0; flex: 1; }
+.campaign-buttons { width: 100%; justify-content: center; }
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: max(5px, 1rem);
+  overflow: auto;
+  padding: 6px 2% 8px;
+  background: #140c36;
+}
+.page > * { flex-shrink: 0; }
+.page h2 { margin: 0; font-size: max(17px, 3.2rem); }
+.note { font: bold max(12px, 1.5rem) system-ui, sans-serif; display: flex; align-items: center; gap: .6em; min-height: 1.3em; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: max(10px, 2rem); }
+:where(main) .page button { font-size: max(14px, 1.9rem); min-width: max(120px, 20rem); }
+:where(main) .page button:disabled { filter: grayscale(.6); }
+#team-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  width: min(100%, var(--h) * 1.45);
+}
+:where(main) #team-grid button {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid #6f608e;
+  border-radius: .5em;
+  box-shadow: none;
+  font-size: clamp(8px, 1.05rem, 16px);
+}
+:where(main) #team-grid button[aria-pressed=true] { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+#team-grid .face { display: block; width: 100%; height: calc(var(--h) * .1); object-fit: cover; object-position: center 25%; }
+#team-grid .flag { position: absolute; top: 2px; left: 2px; }
+#team-grid span { display: block; padding: .2em 0; white-space: nowrap; overflow: hidden; }
+#teams { background: linear-gradient(#140c36d9, #140c36f2), url("assets/ui/menu-bg.webp") center / cover; }
+#versus { background: linear-gradient(#140c3640, #140c3680), url("assets/ui/versus-bg.webp") center / cover; }
+#bracket { background: linear-gradient(#140c3666, #140c36b3), url("assets/ui/bracket-bg.webp") center / cover; }
+/* El rótulo de la ronda lleva detrás su estadio. */
+#versus-round {
+  padding: .15em 1.2em .25em;
+  border: .12em solid var(--gold);
+  border-radius: .5em;
+  background: linear-gradient(#140c3666, #140c36a6), var(--stadium) center 30% / cover;
+}
+#versus .note { min-height: 0; }
+#versus-teams { display: flex; align-items: center; justify-content: center; gap: 3rem; }
+.contender { margin: 0; }
+/* Proporciones del marco: ventana, círculo de la bandera y cinta del nombre. */
+.card {
+  position: relative;
+  height: min(var(--h) * .56, var(--w) * .38);
+  aspect-ratio: 455 / 640;
+  filter: drop-shadow(0 .5rem var(--ink));
+}
+.card > * { position: absolute; }
+.card .frame { inset: 0; width: 100%; height: 100%; }
+.card .face { left: 16%; top: 12%; width: 68%; height: 55%; object-fit: cover; object-position: center 20%; }
+.card .flag { left: 14%; top: 74.6%; width: 18.8%; height: 13.6%; object-fit: cover; border: 0; border-radius: 50%; aspect-ratio: auto; }
+.card span { left: 35%; top: 76.8%; width: 47%; height: 7.8%; display: flex; align-items: center; justify-content: center; white-space: nowrap; color: var(--cream); font-size: max(9px, var(--h) * .024); text-shadow: 0 .1em var(--ink); }
+.contender figcaption { margin-top: .8rem; font-size: max(13px, 1.9rem); text-shadow: 0 .12em var(--ink); }
+.badge { position: relative; width: max(56px, 14rem); }
+.badge img { display: block; width: 100%; }
+.badge strong { position: absolute; left: 0; right: 0; bottom: -.7em; font-size: max(18px, 3.6rem); color: var(--cream); paint-order: stroke fill; -webkit-text-stroke: .18em var(--ink); }
+#road { display: flex; gap: .8rem; margin: 0; padding: 0; list-style: none; width: min(96%, 90rem); }
+#road li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35em;
+  padding: .6em .2em;
+  border-radius: .7em;
+  background: var(--ink);
+  border: 2px solid #6f608e;
+  font-size: max(10px, 1.45rem);
+}
+#road li.next { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+#road li strong { font-size: .75em; color: var(--sky); }
+#road .face { width: 70%; max-height: calc(var(--h) * .2); object-fit: contain; border-radius: .5em; }
+#road b { min-height: 1.2em; font-weight: normal; color: var(--gold); }
+.prizes { display: flex; align-items: flex-end; justify-content: center; gap: 2rem; }
+.prizes .trophy, .prizes .star { height: calc(var(--h) * .42); max-width: 40rem; object-fit: contain; }
+.prizes .medal { height: calc(var(--h) * .3); }
+#champion { background: linear-gradient(#140c3626, #140c3673), url("assets/ui/champion-bg.webp") center / cover; }
+#eliminated { background: linear-gradient(#141a2e4d, #141a2eb3), url("assets/ui/eliminated-bg.webp") center / cover; }
+#champion .note, #eliminated .note { background: var(--ink); border-radius: .4em; padding: .3em .8em; }
+/* Confeti al ganar */
+#champion::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect x='63' y='211' width='4' height='9' fill='%23ffcd35' transform='rotate(110 63 211)'/><rect x='214' y='21' width='4' height='9' fill='%23fff1d2' transform='rotate(154 214 21)'/><rect x='89' y='22' width='4' height='9' fill='%23fa533f' transform='rotate(12 89 22)'/><rect x='226' y='224' width='4' height='9' fill='%2382dbff' transform='rotate(96 226 224)'/><rect x='109' y='131' width='4' height='9' fill='%23ffcd35' transform='rotate(109 109 131)'/><rect x='181' y='182' width='4' height='9' fill='%23fff1d2' transform='rotate(75 181 182)'/><rect x='114' y='197' width='4' height='9' fill='%23fa533f' transform='rotate(65 114 197)'/><rect x='116' y='30' width='4' height='9' fill='%2382dbff' transform='rotate(135 116 30)'/><rect x='194' y='89' width='4' height='9' fill='%23ffcd35' transform='rotate(32 194 89)'/><rect x='226' y='37' width='4' height='9' fill='%23fff1d2' transform='rotate(82 226 37)'/><rect x='110' y='34' width='4' height='9' fill='%23fa533f' transform='rotate(21 110 34)'/><rect x='147' y='180' width='4' height='9' fill='%2382dbff' transform='rotate(15 147 180)'/><rect x='143' y='214' width='4' height='9' fill='%23ffcd35' transform='rotate(48 143 214)'/><rect x='140' y='88' width='4' height='9' fill='%23fff1d2' transform='rotate(56 140 88)'/><rect x='123' y='167' width='4' height='9' fill='%23fa533f' transform='rotate(56 123 167)'/><rect x='45' y='202' width='4' height='9' fill='%2382dbff' transform='rotate(113 45 202)'/><rect x='93' y='229' width='4' height='9' fill='%23ffcd35' transform='rotate(87 93 229)'/><rect x='49' y='66' width='4' height='9' fill='%23fff1d2' transform='rotate(166 49 66)'/></svg>");
+  top: -240px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #champion::before { animation: confetti 6s linear infinite; }
+}
+@keyframes confetti { to { translate: 0 240px; } }
