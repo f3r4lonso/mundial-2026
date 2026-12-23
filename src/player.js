@@ -1,4 +1,8 @@
+import { ground, playerMargin, playerStart, width } from './field.js';
+
 const hz = 120;
+const minX = playerMargin;
+const maxX = width - playerMargin;
 const kickFrames = Math.round(0.18 * hz);
 const parts = { head: [112, 48], body: [35, 35] };
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
@@ -13,7 +17,7 @@ function pose(p) {
 
 export function createPlayer(side) {
   const p = {
-    side, x: side ? 960 : 320, y: 620, facing: side ? -1 : 1,
+    side, x: side ? width - playerStart : playerStart, y: ground, facing: side ? -1 : 1,
     vx: 0, vy: 0, grounded: true, jumpHeld: false,
     kicking: false, kickProgress: 0, cooldown: 0
   };
@@ -22,15 +26,15 @@ export function createPlayer(side) {
 }
 
 function movePlayer(p, { move = 0, jump = false, kick = false } = {}) {
-  const target = clamp(move, -1, 1) * 410;
-  p.vx += clamp(target - p.vx, -42, 42);
-  p.x = clamp(p.x + p.vx / hz, 48, 1232);
-  if (p.x === 48 || p.x === 1232) p.vx = 0;
+  const target = clamp(move, -1, 1) * 460;
+  p.vx += clamp(target - p.vx, -47, 47);
+  p.x = clamp(p.x + p.vx / hz, minX, maxX);
+  if (p.x === minX || p.x === maxX) p.vx = 0;
   if (jump && !p.jumpHeld && p.grounded) p.vy = -920;
   p.jumpHeld = jump;
   p.vy += 2200 / hz;
-  p.y = Math.min(620, p.y + p.vy / hz);
-  p.grounded = p.y === 620;
+  p.y = Math.min(ground, p.y + p.vy / hz);
+  p.grounded = p.y === ground;
   if (p.grounded) p.vy = 0;
 
   if (p.cooldown) p.cooldown--;
@@ -50,13 +54,13 @@ function separate(a, b) {
     }
   }
   if (b.x - a.x < gap) {
-    a.x = clamp((a.x + b.x - gap) / 2, 48, 1232 - gap);
+    a.x = clamp((a.x + b.x - gap) / 2, minX, maxX - gap);
     b.x = a.x + gap;
     // Solo se comparte la velocidad de aproximación, nunca el desplazamiento
     // necesario para resolver la penetración al aterrizar.
     if (a.vx > b.vx) {
       const shared = (a.vx + b.vx) / 2;
-      a.vx = b.vx = (a.x === 48 && shared < 0) || (b.x === 1232 && shared > 0) ? 0 : shared;
+      a.vx = b.vx = (a.x === minX && shared < 0) || (b.x === maxX && shared > 0) ? 0 : shared;
     }
   }
 }

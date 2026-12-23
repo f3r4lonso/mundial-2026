@@ -1,6 +1,6 @@
 export const defaults = Object.freeze({
   dt: 1 / 120,
-  ballRadius: 22,
+  ballRadius: 24.2,
   gravity: 1800,
   airDrag: 0.07,
   magnus: 0,

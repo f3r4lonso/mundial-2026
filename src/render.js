@@ -1,4 +1,7 @@
-const ground = 620;
+import { follow, frame } from './camera.js';
+import { barY, goalLine, ground, height, view, width } from './field.js';
+import { drawStadium } from './stadium.js';
+
 const parts = ['normal', 'kick', 'happy', 'dizzy', 'leg', 'boot', 'body'];
 
 async function load(name) {
@@ -14,10 +17,8 @@ export async function loadKit(name) {
 }
 
 export async function loadArt() {
-  const [stadium, goal, ball] = await Promise.all([
-    load('stadium'), load('goal'), load('ball')
-  ]);
-  return { stadium, goal, ball };
+  const [goal, ball] = await Promise.all([load('goal'), load('ball')]);
+  return { goal, ball };
 }
 
 function shadow(ctx, x, height, radius) {
@@ -31,11 +32,11 @@ function shadow(ctx, x, height, radius) {
 function goal(ctx, image, right) {
   ctx.save();
   if (right) {
-    ctx.translate(1280, 0);
+    ctx.translate(width, 0);
     ctx.scale(-1, 1);
   }
   // En el recorte de 445×512 el poste está en x=425 y el larguero en y=22.
-  ctx.drawImage(image, 0, 379, 115, 249);
+  ctx.drawImage(image, 0, barY - 11, goalLine + 5, ground - barY + 19);
   ctx.restore();
 }
 
@@ -54,6 +55,29 @@ function leg(ctx, art, hip, x, y, angle, radius) {
   ctx.rotate(angle);
   ctx.drawImage(art.boot, -radius * 1.25, -12, radius * 2.3, 23);
   ctx.restore();
+}
+
+// Balón por encima del borde: señalar su x para saber dónde va a caer.
+function arrow(ctx, x) {
+  ctx.beginPath();
+  ctx.moveTo(x, 8);
+  ctx.lineTo(x + 17, 28);
+  ctx.lineTo(x + 7, 28);
+  ctx.lineTo(x + 7, 38);
+  ctx.lineTo(x - 7, 38);
+  ctx.lineTo(x - 7, 28);
+  ctx.lineTo(x - 17, 28);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(19, 19, 46, .5)';
+  ctx.save();
+  ctx.translate(0, 5);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#ffcd35';
+  ctx.strokeStyle = '#201744';
+  ctx.lineWidth = 3;
+  ctx.fill();
+  ctx.stroke();
 }
 
 const poses = new WeakMap();
@@ -95,57 +119,55 @@ function player(ctx, p, art, world) {
   ctx.restore();
 }
 
-// Guardar el estadio a resolución de pantalla. En móviles con DPR alto
-// repintar solo las zonas que ocupaban los jugadores, el balón y sus sombras.
+// La cancha entera se pinta una vez; cada cuadro copia el tramo de la cámara.
 const backgrounds = new WeakMap();
 
-function restorePitch(ctx, world, assets) {
-  const { width, height } = ctx.canvas;
-  const sx = width / 1280, sy = height / 720;
-  let cache = backgrounds.get(ctx);
-  if (!cache || cache.pitch.width !== width || cache.pitch.height !== height ||
-      cache.assets !== assets || cache.goals !== Boolean(world)) {
-    const pitch = document.createElement('canvas');
-    pitch.width = width;
-    pitch.height = height;
-    const bg = pitch.getContext('2d', { alpha: false });
-    bg.scale(sx, sy);
-    bg.drawImage(assets.stadium, 0, 0, 1280, 728);
-    bg.fillStyle = 'rgba(24,18,59,.27)';
-    bg.fillRect(0, 0, 1280, 598);
-    if (world) {
-      goal(bg, assets.goal, false);
-      goal(bg, assets.goal, true);
-    }
-    cache = { pitch, assets, goals: Boolean(world), dirty: [[0, 0, 1280, 720]] };
-    backgrounds.set(ctx, cache);
+function pitch(ctx, scale, assets, goals) {
+  const cached = backgrounds.get(ctx);
+  if (cached && cached.scale === scale && cached.assets === assets && cached.goals === goals) {
+    return cached.canvas;
   }
-  ctx.resetTransform();
-  for (const [x, y, w, h] of cache.dirty) {
-    const left = Math.floor(x * sx), top = Math.floor(y * sy);
-    const dx = Math.ceil(w * sx) + 1, dy = Math.ceil(h * sy) + 1;
-    ctx.drawImage(cache.pitch, left, top, dx, dy, left, top, dx, dy);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width * scale);
+  canvas.height = Math.ceil(height * scale);
+  const bg = canvas.getContext('2d', { alpha: false });
+  bg.scale(scale, scale);
+  drawStadium(bg);
+  if (goals) {
+    goal(bg, assets.goal, false);
+    goal(bg, assets.goal, true);
   }
-  cache.dirty = [];
-  for (const p of world?.players ?? []) {
-    cache.dirty.push([p.x - 110, p.y - 205, 220, 220], [p.x - 50, ground - 12, 100, 24]);
-  }
-  if (world) {
-    const { x, y, r } = world.ball;
-    const pad = r + 4;
-    cache.dirty.push([x - pad, y - pad, pad * 2, pad * 2], [x - pad, ground - 8, pad * 2, 16]);
-  }
-  ctx.scale(sx, sy);
+  backgrounds.set(ctx, { canvas, scale, assets, goals });
+  return canvas;
+}
+
+// Una cámara por partido: al empezar se coloca sobre la pelota sin transición.
+const cameras = new WeakMap();
+
+function cameraX(world) {
+  if (!world) return frame(width / 2);
+  const last = cameras.get(world);
+  const x = last ? follow(last.x, world.ball.x, world.frame - last.frame) : frame(world.ball.x);
+  cameras.set(world, { x, frame: world.frame });
+  return x;
 }
 
 export function draw(ctx, world, assets, kits = ['messi', 'yamal']) {
+  const scale = ctx.canvas.width / view;
+  const background = pitch(ctx, scale, assets, Boolean(world));
+  // Desplazar en píxeles enteros para que el fondo no vibre.
+  const left = Math.round(cameraX(world) * scale);
   ctx.save();
-  restorePitch(ctx, world, assets);
+  ctx.resetTransform();
+  ctx.drawImage(background, -left, 0);
   if (world) {
+    ctx.translate(-left, 0);
+    ctx.scale(scale, scale);
     const b = world.ball;
     for (const p of world.players) shadow(ctx, p.x, ground - p.y, 47);
     shadow(ctx, b.x, Math.max(0, ground - b.y - b.r), b.r);
     for (const p of world.players) player(ctx, p, assets[kits[p.side]], world);
+    if (b.y + b.r < 0) arrow(ctx, b.x);
     ctx.translate(b.x, b.y);
     ctx.rotate(b.angle);
     ctx.drawImage(assets.ball, -b.r, -b.r, b.r * 2, b.r * 2);
