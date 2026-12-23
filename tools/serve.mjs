@@ -14,6 +14,7 @@ const types = new Map([
   ['.png', 'image/png'],
   ['.jpg', 'image/jpeg'],
   ['.svg', 'image/svg+xml'],
+  ['.webmanifest', 'application/manifest+json'],
 ]);
 
 createServer(async (req, res) => {
@@ -25,7 +26,7 @@ createServer(async (req, res) => {
     if (path === '/health') return res.writeHead(200).end('ok');
     const name = path === '/' ? 'index.html' : path.slice(1);
     const type = types.get(extname(name));
-    if (!type || !/^(?:index\.html|style\.css|(?:assets|src)\/[\w./-]+)$/.test(name)
+    if (!type || !/^(?:index\.html|style\.css|manifest\.webmanifest|(?:assets|src)\/[\w./-]+)$/.test(name)
       || name.split('/').some(part => part.startsWith('.'))) {
       return res.writeHead(404).end();
     }

@@ -64,6 +64,13 @@ let elapsed = 0;
 let paused = false;
 let rotated = false;
 
+// El navegador solo deja entrar en pantalla completa tras un toque: la portada lo pide.
+// No sale en el iPhone (no puede), dentro del salón ni instalado en la pantalla de inicio.
+const cover = document.getElementById('tap');
+cover.hidden = !ui.touch || window !== window.top || !document.documentElement.requestFullscreen ||
+  matchMedia('(display-mode: fullscreen)').matches;
+cover.addEventListener('click', () => { cover.hidden = true; });
+
 // En móvil, el primer toque quita la barra del navegador y fija el apaisado.
 // El iPhone no lo permite: allí el juego se queda girado por CSS.
 function fullscreen() {

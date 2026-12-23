@@ -462,3 +462,30 @@ button svg { width: 55%; fill: currentColor; pointer-events: none; }
   #champion::before { animation: confetti 6s linear infinite; }
 }
 @keyframes confetti { to { translate: 0 240px; } }
+
+/* Portada del móvil: cualquier toque entra en pantalla completa. */
+:where(main) #tap, :where(main) #tap:active {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  translate: none;
+  background: #140c36e6;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#tap span {
+  font-size: max(16px, 2.6rem);
+  color: var(--ink);
+  background: var(--gold);
+  border: .15em solid var(--ink);
+  border-radius: .62em;
+  box-shadow: 0 .16em var(--ink);
+  padding: .5em 1.2em .6em;
+}

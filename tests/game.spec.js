@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
   });
   page.on('requestfailed', request => errors.push(`${request.failure()?.errorText} ${request.url()}`));
   page.gameErrors = errors;
+  await page.addLocatorHandler(button(page, 'Toca para jugar'), cover => cover.click());
 });
 
 test.afterEach(async ({ page }) => {

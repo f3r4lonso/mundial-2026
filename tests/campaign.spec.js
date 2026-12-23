@@ -24,6 +24,7 @@ test.beforeEach(async ({ page }) => {
   page.on('console', message => message.type() === 'error' && errors.push(message.text()));
   page.on('response', response => response.status() >= 400 && errors.push(response.url()));
   page.gameErrors = errors;
+  await page.addLocatorHandler(button(page, 'Toca para jugar'), cover => cover.click());
   await rig(page);
   await page.goto('/');
 });
