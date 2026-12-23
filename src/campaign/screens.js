@@ -70,7 +70,9 @@ export function createCampaignScreens({ show, onMatch }) {
   function presentation() {
     const { team, round } = campaign;
     const rival = opponent(team, round);
-    el('versus').style.setProperty('--stadium', `url("../assets/${stadiums[round]}.webp")`);
+    // Ruta completa: una relativa se saldría de la carpeta del juego al publicarlo.
+    const stadium = new URL(`../../assets/${stadiums[round]}.webp`, import.meta.url);
+    el('versus').style.setProperty('--stadium', `url("${stadium}")`);
     el('versus-round').textContent = rounds[round].name;
     const badge = element('div', 'badge');
     badge.append(image('assets/ui/vs-badge.webp', ''), element('strong', '', 'VS'));

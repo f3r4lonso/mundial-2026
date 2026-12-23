@@ -45,6 +45,8 @@ test('avanzar de ronda, recargar sin perder el progreso y caer eliminado', async
   await start(page, 'Salah');
   await expect(page.locator('#versus-round')).toHaveText('Dieciseisavos');
   await expect(page.locator('#versus-teams')).toContainText('Irvine');
+  // La imagen del rótulo debe pedirse dentro de la carpeta del juego, no desde la raíz del dominio.
+  await expect(page.locator('#versus')).toHaveAttribute('style', /url\("https?:[^"]+\/assets\/stadium-r32\.webp"\)/);
   await expect(button(page, 'Jugar')).toBeInViewport({ ratio: 1 });
   await playMatch(page, [3, 0]);
   await expect(page.locator('#result')).toHaveText('¡Gana Salah!');
