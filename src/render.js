@@ -120,6 +120,13 @@ function arrow(ctx, x) {
 
 const poses = new WeakMap();
 
+// Hacia dónde se dibuja: al correr hacia atrás se da la vuelta. Para chutar mira al rival,
+// porque la bota solo golpea por ese lado.
+export function look({ facing, vx, kicking }, phase) {
+  const retreating = vx * facing < -40 && !kicking && phase !== 'goal' && phase !== 'final';
+  return retreating ? -facing : facing;
+}
+
 function player(ctx, p, art, world) {
   const { head, boot, facing, grounded, kicking } = p;
   const { phase, frame, score } = world;
@@ -134,11 +141,12 @@ function player(ctx, p, art, world) {
   const squash = 0.07 * Math.max(0, 1 - (frame - pose.landing) / 14);
   const speed = celebration ? 0 : Math.min(1, Math.abs(p.vx) / 400);
   const stride = grounded ? Math.sin(p.x / 16) * speed : 0;
-  const tilt = p.vx * facing * 0.00026;
+  const toward = look(p, phase);
+  const tilt = p.vx * toward * 0.00026;
   const hop = happy ? Math.abs(Math.sin(frame * 0.055)) * 27 : 0;
   ctx.save();
   ctx.translate(p.x, p.y - hop);
-  ctx.scale(facing, 1);
+  ctx.scale(toward, 1);
   leg(ctx, art, -11, -16 - stride * 13, -11 - Math.max(0, stride * 12) - (grounded ? 0 : 13),
     grounded ? stride * 0.22 : 0.45, boot.r);
   const swing = kicking ? Math.sin(Math.PI * p.kickProgress) : 0;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
-import { draw } from '../src/render.js';
+import { draw, look } from '../src/render.js';
 
 test('el balón gira, la cámara sigue a la pelota y los postes quedan en las líneas de gol', async t => {
   assert.equal(typeof draw, 'function');
@@ -77,4 +77,16 @@ test('el balón gira, la cámara sigue a la pelota y los postes quedan en las l�
   const [r, g, b] = result.arrows;
   assert.ok(r > 230 && g > 180 && b < 90, `flecha: ${result.arrows}`);
   assert.notDeepEqual(result.gone, result.arrows);
+});
+
+test('al correr hacia atrás se da la vuelta, y para chutar mira de nuevo al rival', () => {
+  const player = { facing: 1, vx: -460, kicking: false };
+  assert.equal(look(player, 'play'), -1);
+  assert.equal(look({ ...player, facing: -1, vx: 460 }, 'golden'), 1);
+  assert.equal(look({ ...player, vx: 460 }, 'play'), 1);
+  // Parado o casi parado no parpadea de un lado a otro.
+  assert.equal(look({ ...player, vx: -20 }, 'play'), 1);
+  assert.equal(look({ ...player, kicking: true }, 'play'), 1);
+  // Al celebrar el gol el mundo se detiene con la velocidad puesta.
+  assert.equal(look(player, 'goal'), 1);
 });
