@@ -26,8 +26,8 @@ export function createPlayer(side) {
 }
 
 function movePlayer(p, { move = 0, jump = false, kick = false } = {}) {
-  const target = clamp(move, -1, 1) * 460;
-  p.vx += clamp(target - p.vx, -47, 47);
+  const target = clamp(move, -1, 1) * 520;
+  p.vx += clamp(target - p.vx, -53, 53);
   p.x = clamp(p.x + p.vx / hz, minX, maxX);
   if (p.x === minX || p.x === maxX) p.vx = 0;
   if (jump && !p.jumpHeld && p.grounded) p.vy = -920;
