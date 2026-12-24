@@ -100,13 +100,12 @@ Propuesta de partida (se ajusta jugando):
 | Ronda | Nivel del bot |
 | --- | --- |
 | Dieciseisavos | `easy` |
-| Octavos | `soft` |
+| Octavos | `easy` |
 | Cuartos | `normal` |
-| Semifinal | `tough` |
+| Semifinal | `normal` |
 | Final | `hard` |
 
-La semifinal necesita un nivel intermedio nuevo entre `normal` y `hard`, y el octavo uno entre `easy` y `normal`.
-Se añaden como entradas nuevas en la tabla de niveles; los tres actuales no cambian.
+Decidido por el usuario (2026-12-24): dos rondas fáciles, dos normales y la final difícil.
 
 ## Pantallas
 

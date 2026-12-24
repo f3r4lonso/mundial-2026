@@ -34,7 +34,7 @@ test('para todos: cinco rivales distintos y final contra España o Argentina', (
 });
 
 test('la dificultad sube con la ronda', () => {
-  assert.deepEqual(rounds.map(r => r.level), ['easy', 'soft', 'normal', 'tough', 'hard']);
+  assert.deepEqual(rounds.map(r => r.level), ['easy', 'easy', 'normal', 'normal', 'hard']);
 });
 
 test('ganar avanza, la quinta victoria es el título', () => {

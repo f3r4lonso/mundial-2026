@@ -29,9 +29,9 @@ const winners = [
 
 export const rounds = [
   { name: 'Dieciseisavos', level: 'easy', theme: 'day' },
-  { name: 'Octavos', level: 'soft', theme: 'sunset' },
+  { name: 'Octavos', level: 'easy', theme: 'sunset' },
   { name: 'Cuartos', level: 'normal', theme: 'dusk' },
-  { name: 'Semifinal', level: 'tough', theme: 'night' },
+  { name: 'Semifinal', level: 'normal', theme: 'night' },
   { name: 'Final', level: 'hard', theme: 'final' }
 ];
 
