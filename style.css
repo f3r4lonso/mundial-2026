@@ -137,19 +137,30 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
   box-shadow: 0 .32rem var(--ink);
 }
 #select {
-  width: min(var(--w) * .94, max(510px, 81rem));
-  gap: clamp(4px, .7rem, 11px);
+  width: min(var(--w) * .96, max(510px, 81rem));
+  gap: clamp(3px, .6rem, 10px);
   max-height: var(--h);
   overflow: auto;
   justify-content: safe center;
-  padding: 8px;
+  padding: 4px 8px;
 }
+#select > * { flex-shrink: 0; }
+#sides { justify-content: center; }
+:where(main) #sides button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  min-width: max(150px, 24rem);
+}
+#sides small { font: bold max(10px, 1.1rem) system-ui, sans-serif; }
 #roster {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  width: 100%;
+  gap: 3px;
+  width: min(100%, var(--h) * 1.45);
 }
-#roster button {
+:where(main) #roster button {
   position: relative;
   min-width: 0;
   padding: 0;
@@ -157,14 +168,13 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
   background: var(--ink);
   color: var(--cream);
   border: 2px solid #6f608e;
+  border-radius: .5em;
   box-shadow: none;
-  font-size: clamp(8px, 1.1rem, 17px);
+  font-size: clamp(8px, 1.05rem, 16px);
 }
-#roster button[aria-pressed=true] {
-  color: var(--gold);
-  border-color: var(--gold);
-}
-#roster .card-portrait { display: block; width: 100%; height: min(var(--h) * .13, 10rem); object-fit: cover; object-position: center 28%; }
+:where(main) #roster button[aria-pressed=true] { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+#roster .card-portrait { display: block; width: 100%; height: calc(var(--h) * .085); object-fit: cover; object-position: center 25%; }
+.options { display: flex; flex-wrap: wrap; justify-content: center; gap: max(8px, 2rem); }
 .flag {
   display: block;
   width: clamp(16px, 2rem, 27px);
@@ -174,23 +184,11 @@ strong { display: block; font-size: 1.37em; font-weight: normal; }
   border-radius: 2px;
 }
 #roster .flag { position: absolute; top: 3px; left: 3px; }
-#roster span { display: block; padding: .55em .1em; }
-@media (max-width: 520px) {
-  :root:not(.rotated) #roster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-#rival-picker { display: flex; align-items: center; gap: .75rem; font-size: max(11px, 1.15rem); }
-#rival-picker select {
-  font: bold max(16px, 1.4rem) system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--cream);
-  border: 2px solid var(--ink);
-  border-radius: .35em;
-  min-height: 34px;
-}
-#select > button { font-size: max(14px, 1.55rem); }
+#roster span { display: block; padding: .15em 0; white-space: nowrap; overflow: hidden; }
+#select .actions button { font-size: max(14px, 1.55rem); min-width: max(120px, 18rem); }
 #loading { font: bold 13px system-ui, sans-serif; background: var(--ink); padding: .4em; }
 h2 { font-size: 3.3rem; margin-bottom: .7rem; }
-#select h2 { font-size: 2.8rem; }
+#select h2 { font-size: max(15px, 2.4rem); margin: 0; }
 [role=group] { display: flex; gap: .6rem; }
 [role=group] button {
   font-size: 1.35rem;
@@ -335,19 +333,17 @@ button svg { width: 55%; fill: currentColor; pointer-events: none; }
   transform: rotate(90deg);
 }
 @media (max-height: 500px) {
-  :root:not(.rotated) :is(#menu button, #select > button, .veil button) { font-size: max(14px, 2rem); min-width: 24rem; }
-  :root:not(.rotated) #select { gap: 1.25rem; }
-  :root:not(.rotated) [role=group] button { font-size: max(11px, 1.35rem); min-width: max(58px, 10rem); }
+  :root:not(.rotated) :is(#menu button, #select .actions button, .veil button) { font-size: max(14px, 2rem); min-width: 24rem; }
+    :root:not(.rotated) [role=group] button { font-size: max(11px, 1.35rem); min-width: max(58px, 10rem); }
 }
 /* Las mismas medidas que una pantalla baja: las consultas miran el móvil sin girar. */
-.rotated :is(#menu button, #select > button, .veil button) { font-size: max(14px, 2rem); min-width: 24rem; }
-.rotated #select { gap: 1.25rem; }
+.rotated :is(#menu button, #select .actions button, .veil button) { font-size: max(14px, 2rem); min-width: 24rem; }
 .rotated [role=group] button { font-size: max(11px, 1.35rem); min-width: max(58px, 10rem); }
 @media (max-aspect-ratio: 1/1) {
   :root:not(.rotated) #lobby { flex-wrap: wrap; align-content: center; gap: 6rem; }
   :root:not(.rotated) :is(#menu, #select) { order: 1; width: 100%; }
   :root:not(.rotated) .portrait { width: 34rem; height: 34rem; font-size: 4rem; }
-  :root:not(.rotated) :is(#menu button, #select > button, .veil button) { font-size: 4rem; min-width: 45rem; }
+  :root:not(.rotated) :is(#menu button, #select .actions button, .veil button) { font-size: 4rem; min-width: 45rem; }
   :root:not(.rotated) [role=group] button { font-size: 3rem; min-width: 21rem; }
 }
 

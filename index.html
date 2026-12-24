@@ -29,11 +29,12 @@
       </section>
       <section id="select" hidden>
         <h2>Elige tu jugador</h2>
+        <div id="sides" role="group" aria-label="Quién elige">
+          <button data-side="left"><small></small><span></span><img class="flag" alt=""></button>
+          <button data-side="right"><small></small><span></span><img class="flag" alt=""></button>
+        </div>
         <div id="roster" role="group" aria-label="Futbolistas"></div>
-        <label id="rival-picker"><span id="rival-label">Rival (bot)</span>
-          <select id="rival" aria-labelledby="rival-label"></select>
-          <img id="rival-flag" class="flag" alt="">
-        </label>
+        <div class="options">
         <div id="difficulty" role="group" aria-label="Dificultad">
           <button data-difficulty="easy">Fácil</button>
           <button data-difficulty="normal">Normal</button>
@@ -44,8 +45,11 @@
           <button data-minutes="2">2 min</button>
           <button data-minutes="3">3 min</button>
         </div>
-        <button id="start">Jugar</button>
-        <button class="back cream">Menú</button>
+        </div>
+        <div class="actions">
+          <button class="back cream">Menú</button>
+          <button id="start">Jugar</button>
+        </div>
         <p id="keys"></p>
         <p id="loading" role="status" hidden></p>
       </section>

@@ -1,5 +1,4 @@
 import { teams } from './campaign/teams.js';
-import { roster } from './roster.js';
 
 function setFlag(image, player, alt = player.country) {
   image.src = `assets/flags/${player.flag}.png`;
@@ -11,21 +10,22 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
   const game = el('game');
   const touch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
   const settings = { players: 1, left: 'messi', right: 'yamal', difficulty: 'normal', minutes: 2 };
-  const rival = el('rival');
+  const sides = Array.from(el('sides').children);
   const cards = el('roster');
   const pick = el('select');
   const heroPortraits = Array.from(game.querySelectorAll('.portrait'));
   let starting = false;
   let match = settings;
+  let picking = 'left';
   if (touch) game.querySelector('[data-players="2"]').remove();
 
-  for (const [id, player] of Object.entries(roster)) {
+  for (const [id, player] of Object.entries(teams)) {
     const card = document.createElement('button');
-    card.dataset.left = id;
+    card.dataset.player = id;
     const image = document.createElement('img');
     image.className = 'card-portrait';
     image.alt = '';
-    image.src = `assets/${id}/portrait.webp`;
+    image.src = `assets/${id}/thumb.webp`;
     const label = document.createElement('span');
     label.textContent = player.name;
     const flag = document.createElement('img');
@@ -34,22 +34,32 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
     card.setAttribute('aria-description', player.country);
     card.append(image, label, flag);
     cards.append(card);
-    const option = document.createElement('option');
-    option.value = id;
-    option.textContent = player.name;
-    rival.append(option);
   }
 
+  // Las pestañas dicen quién juega con quién; la cuadrícula elige para la que esté marcada.
   function lineups() {
-    if (settings.right === settings.left) {
-      settings.right = settings.left === 'messi' ? 'yamal' : 'messi';
+    const solo = settings.players === 1;
+    for (const tab of sides) {
+      const side = tab.dataset.side;
+      const player = teams[settings[side]];
+      tab.setAttribute('aria-pressed', String(side === picking));
+      tab.querySelector('small').textContent = side === 'left'
+        ? solo ? 'Tú' : 'Jugador 1'
+        : solo ? 'Rival (bot)' : 'Jugador 2';
+      tab.querySelector('span').textContent = player.name;
+      setFlag(tab.querySelector('.flag'), player, '');
     }
-    for (const option of rival.options) option.disabled = option.value === settings.left;
-    rival.value = settings.right;
-    const right = roster[settings.right];
+    for (const card of cards.children) {
+      card.setAttribute('aria-pressed', String(card.dataset.player === settings[picking]));
+    }
     scoreboard(settings.left, settings.right);
-    setFlag(el('rival-flag'), right, '');
-    rival.setAttribute('aria-description', right.country);
+  }
+
+  function choose(id) {
+    const other = picking === 'left' ? 'right' : 'left';
+    // Nunca dos iguales: elegir al del otro lado los intercambia.
+    if (settings[other] === id) settings[other] = settings[picking];
+    settings[picking] = id;
   }
 
   function scoreboard(home, away) {
@@ -60,21 +70,15 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
     delete el('winner').dataset.name;
   }
 
-  rival.addEventListener('change', () => {
-    settings.right = rival.value;
-    lineups();
-  });
-
   function selection() {
     const solo = settings.players === 1;
     el('difficulty').hidden = !solo;
-    pick.querySelector('h2').textContent = solo ? 'Elige tu jugador' : 'J1: elige tu jugador';
-    el('rival-label').textContent = solo ? 'Rival (bot)' : 'Jugador 2';
+    pick.querySelector('h2').textContent = 'Elige los jugadores';
     el('keys').hidden = touch;
     el('keys').textContent = solo
       ? 'A / D mover · W saltar · S chutar'
       : 'J1: A D · W saltar · S chutar\nJ2: ← → · ↑ saltar · ↓ chutar';
-    for (const key of ['left', 'minutes', 'difficulty']) {
+    for (const key of ['minutes', 'difficulty']) {
       for (const button of pick.querySelectorAll(`[data-${key}]`)) {
         button.setAttribute('aria-pressed', String(settings[key]) === button.dataset[key]);
       }
@@ -102,12 +106,14 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
     const button = event.target.closest('button');
     if (!button || button.dataset.control || starting) return;
     onClick?.();
-    const { players, left, difficulty, minutes } = button.dataset;
+    const { players, player, side, difficulty, minutes } = button.dataset;
     if (players) {
       settings.players = Number(players);
+      picking = 'left';
       show('select');
-    } else if (left || difficulty || minutes) {
-      if (left) settings.left = left;
+    } else if (player || side || difficulty || minutes) {
+      if (player) choose(player);
+      if (side) picking = side;
       if (difficulty) settings.difficulty = difficulty;
       if (minutes) settings.minutes = Number(minutes);
       selection();
@@ -117,7 +123,6 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
     } else if (button.id === 'mute') onMute();
     else if (button.id === 'start' || button.id === 'again') {
       starting = true;
-      rival.disabled = true;
       const notice = el('loading');
       notice.hidden = false;
       notice.textContent = 'Cargando jugadores…';
@@ -128,7 +133,6 @@ export function createScreens({ onStart, onMenu, onPause, onMute, onClick }) {
         show('select');
         notice.textContent = 'No se pudieron cargar los jugadores. Vuelve a pulsar Jugar.';
       } finally {
-        rival.disabled = false;
         starting = false;
       }
     }

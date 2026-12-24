@@ -27,9 +27,10 @@ async function openMenu(page) {
 
 async function start(page, players = 1, minutes = 1) {
   await button(page, players === 1 ? '1 jugador' : '2 jugadores').click();
-  await expect(page.getByRole('heading', { name: /elige tu jugador/i })).toBeVisible();
-  await expect(button(page, /Messi/i)).toBeVisible();
-  await button(page, /Yamal/i).click();
+  await expect(page.getByRole('heading', { name: /elige los jugadores/i })).toBeVisible();
+  const cards = page.locator('#roster');
+  await expect(cards.getByRole('button', { name: /Messi/i })).toBeVisible();
+  await cards.getByRole('button', { name: /Yamal/i }).click();
   if (players === 1) {
     for (const name of ['Fácil', 'Normal', 'Difícil']) await expect(button(page, name)).toBeVisible();
     await button(page, 'Difícil').click();
@@ -210,22 +211,34 @@ test('en vertical se abre ya girado, sin pedir nada, y el mando sigue al campo',
   await expect(page.locator('#paused')).toBeHidden();
 });
 
-test('la plantilla completa permite elegir dos futbolistas distintos', async ({ page, isMobile }) => {
+test('se ven los 32 jugadores a la vez y los dos lados eligen en la misma cuadrícula', async ({ page, isMobile }) => {
   await openMenu(page);
   await button(page, isMobile ? '1 jugador' : '2 jugadores').click();
-  for (const name of ['Messi', 'Yamal', 'Mbappé', 'Vinícius', 'Cristiano', 'Haaland', 'Bellingham', 'Modrić']) {
-    await expect(button(page, name)).toBeVisible();
-    await expect(button(page, name).locator('img.flag')).toBeVisible();
-  }
-  await button(page, 'Modrić').click();
-  const rival = page.getByLabel(isMobile ? 'Rival (bot)' : 'Jugador 2', { exact: true });
-  await expect(rival.locator('option[value="modric"]')).toBeDisabled();
-  await rival.selectOption('vinicius');
+  const cards = page.locator('#roster button');
+  await expect(cards).toHaveCount(32);
+  for (const card of await cards.all()) await expect(card).toBeInViewport({ ratio: 1 });
+  await expect(button(page, 'Jugar')).toBeInViewport({ ratio: 1 });
+  const card = name => page.locator('#roster').getByRole('button', { name, exact: true });
+  const mine = page.locator('#sides [data-side=left]');
+  const theirs = page.locator('#sides [data-side=right]');
+  await expect(mine).toContainText(isMobile ? 'Tú' : 'Jugador 1');
+  await expect(theirs).toContainText(isMobile ? 'Rival (bot)' : 'Jugador 2');
+
+  await card('Salah').click();
+  await expect(mine).toContainText('Salah');
+  await theirs.click();
+  await card('Modrić').click();
+  await expect(theirs).toContainText('Modrić');
+  // Elegir al que ya tiene el otro lado los intercambia: nunca hay dos iguales.
+  await card('Salah').click();
+  await expect(theirs).toContainText('Salah');
+  await expect(mine).toContainText('Modrić');
+
   await button(page, 'Jugar').click();
   await expect(page.locator('#home')).toHaveText('Modrić');
-  await expect(page.locator('#away')).toHaveText('Vinícius');
+  await expect(page.locator('#away')).toHaveText('Salah');
   await expect(page.getByRole('img', { name: 'Croacia', exact: true })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Brasil', exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Egipto', exact: true })).toBeVisible();
   await expect(page.locator('#clock')).toHaveText(/^1:5\d$/);
 });
 

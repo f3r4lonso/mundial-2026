@@ -2,7 +2,7 @@
 
 [Jugar en el navegador](https://f3r4lonso.github.io/mundial-2026/)
 
-Elige a Messi o a Lamine Yamal. Gana quien marque más goles en 1, 2 o 3 minutos. Si hay empate, el siguiente gol decide el partido.
+Elige entre los 32 jugadores, el tuyo y el rival. Gana quien marque más goles en 1, 2 o 3 minutos. Si hay empate, el siguiente gol decide el partido.
 
 ## Campaña
 
